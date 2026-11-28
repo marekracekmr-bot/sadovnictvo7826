@@ -62,6 +62,7 @@ const popinaveRastliny = [
   images: [
     "popinave_rastliny/Celastrus-scandens1.jpg",
     "popinave_rastliny/Celastrus-scandens2.jpg",
+    "popinave_rastliny/Celastrus-scandens3.jpg",
   ]
 
 },

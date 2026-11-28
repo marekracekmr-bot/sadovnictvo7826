@@ -11,6 +11,7 @@ const ihlicnany = [
     "ihlicnany/jedla-biela2.jpg",
     "ihlicnany/jedla-biela3.jpg",
     "ihlicnany/jedla-biela4.jpg",
+    "ihlicnany/jedla-biela5.jpg",
   ]
   },
 
@@ -206,6 +207,19 @@ const ihlicnany = [
   ]
 },
 
+{
+  id: "torreya-californica",
+  name: "Toreja kalifornská",
+  latin: "Torreya californica",
+  family: "Tisovité (Taxaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/torreya-californica1.jpg",
+    "ihlicnany/torreya-californica2.jpg",
+    "ihlicnany/torreya-californica3.jpg",
+    "ihlicnany/torreya-californica4.jpg",
+  ]
+},
 
 
 ];
