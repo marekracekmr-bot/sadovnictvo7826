@@ -85,6 +85,19 @@ const ihlicnany = [
 },
 
 {
+  id: "chamaecyparis-obtusa",
+  name: "Cypruštek tupolistý",
+  latin: "Chamaecyparis obtusa",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-obtusa1.jpg",
+    "ihlicnany/chamaecyparis-obtusa2.jpg",
+    "ihlicnany/chamaecyparis-obtusa3.jpg",
+  ]
+},
+
+{
   id: "picea-abies",
   name: "Smrek obyčajný",
   latin: "Picea abies",
