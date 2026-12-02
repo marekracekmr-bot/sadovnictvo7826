@@ -112,6 +112,20 @@ const ihlicnany = [
 },
 
 {
+  id: "chamaecyparis-lawsoniana-ellwoodii",
+  name: "Cypruštek Lawsonov 'Ellwoodii'",
+  latin: "Chamaecyparis lawsoniana 'Ellwoodii'",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-lawsoniana-ellwoodii1.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-ellwoodii2.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-ellwoodii3.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-ellwoodii4.jpg",
+  ]
+},
+
+{
   id: "picea-abies",
   name: "Smrek obyčajný",
   latin: "Picea abies",
