@@ -3,6 +3,7 @@ import popinaveRastliny from "../src/data/plants/popinave_rastliny.js";
 import buriny from "../src/data/plants/buriny.js";
 import ihlicnany from "../src/data/plants/ihlicnany.js";
 import opadaveStromy from "../src/data/plants/opadave_stromy.js";
+import opadaveKry from "../src/data/plants/opadave_kry.js";
 import crepKvetOkrasneListom from "../src/data/plants/crep_kvet_okrasne_listom.js";
 
 export default function handler(req, res) {
@@ -14,6 +15,7 @@ export default function handler(req, res) {
     ...buriny,
     ...ihlicnany,
     ...opadaveStromy,
+    ...opadaveKry,
     ...crepKvetOkrasneListom
   ];
 

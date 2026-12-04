@@ -52,6 +52,11 @@ function SharedTest({ category, goBack }) {
       icon: "🌳"
     },
 
+    opadave_kry: {
+      name: "Opadavé listnaté kry",
+      icon: "🍂"
+    },
+
     buriny: {
       name: "Buriny",
       icon: "🌵"

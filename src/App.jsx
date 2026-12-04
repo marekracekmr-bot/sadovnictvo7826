@@ -50,6 +50,11 @@ function App() {
       icon: "🌳"
     },
     {
+      name: "Opadavé listnaté kry",
+      value: "opadave_kry",
+      icon: "🍂"
+    },
+    {
       name: "Buriny",
       value: "buriny",
       icon: "🌵"

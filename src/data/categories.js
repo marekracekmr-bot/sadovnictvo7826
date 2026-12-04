@@ -15,6 +15,10 @@ const categories = [
     id: "opadave_stromy",
     title: "Opadavé listnaté stromy",
   },
+  {
+    id: "opadave_kry",
+    title: "Opadavé listnaté kry",
+  },
 ];
 
 export default categories;

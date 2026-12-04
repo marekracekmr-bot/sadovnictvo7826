@@ -25,6 +25,11 @@ function Quiz4({ category, testLimit, goBack }) {
       icon: "🌳"
     },
     {
+      name: "Opadavé listnaté kry",
+      value: "opadave_kry",
+      icon: "🍂"
+    },
+    {
       name: "Buriny",
       value: "buriny",
       icon: "🌾"
