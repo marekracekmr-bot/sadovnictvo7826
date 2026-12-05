@@ -58,6 +58,38 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "cornus-mas",
+    name: "Drieň obyčajný",
+    latin: "Cornus mas",
+    family: "Drieňovité (Cornaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cornus-mas1.jpg",
+      "opadave_kry/cornus-mas2.jpg",
+      "opadave_kry/cornus-mas3.jpg",
+      "opadave_kry/cornus-mas4.jpg",
+      "opadave_kry/cornus-mas5.jpg",
+    ]
+  },
+
+  {
+    id: "cornus-alba",
+    name: "Svíb biely",
+    latin: "Cornus alba",
+    family: "Drieňovité (Cornaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cornus-alba1.jpg",
+      "opadave_kry/cornus-alba2.jpg",
+      "opadave_kry/cornus-alba3.jpg",
+      "opadave_kry/cornus-alba4.jpg",
+      "opadave_kry/cornus-alba5.jpg",
+    ]
+  },
+
+
+
 
 ];
 
