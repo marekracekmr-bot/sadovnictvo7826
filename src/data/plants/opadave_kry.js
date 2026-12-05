@@ -29,6 +29,34 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "buddleja-davidii",
+    name: "Budleja Dávidova",
+    latin: "Buddleja davidii",
+    family: "Krtičníkovité (Scrophulariaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/buddleja-davidii1.jpg",
+      "opadave_kry/buddleja-davidii2.jpg",
+      "opadave_kry/buddleja-davidii3.jpg",
+      "opadave_kry/buddleja-davidii4.jpg",
+    ]
+  },
+
+{
+    id: "chaenomeles-japonica",
+    name: "Dulovec japonský",
+    latin: "Chaenomeles japonica",
+    family: "Ružovité (Rosaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/chaenomeles-japonica1.jpg",
+      "opadave_kry/chaenomeles-japonica2.jpg",
+      "opadave_kry/chaenomeles-japonica3.jpg",
+      "opadave_kry/chaenomeles-japonica4.jpg",
+      "opadave_kry/chaenomeles-japonica5.jpg",
+    ]
+  },
 
 
 ];
