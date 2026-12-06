@@ -57,6 +57,21 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "caryopteris-clandonensis",
+    name: "Bradavec klandonský",
+    latin: "Caryopteris × clandonensis",
+    family: "Hluchavkovité (Lamiaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/caryopteris-clandonensis1.jpg",
+      "opadave_kry/caryopteris-clandonensis2.jpg",
+      "opadave_kry/caryopteris-clandonensis3.jpg",
+      "opadave_kry/caryopteris-clandonensis4.jpg",
+      "opadave_kry/caryopteris-clandonensis5.jpg",
+    ]
+  },
+
 {
     id: "chaenomeles-japonica",
     name: "Dulovec japonský",
