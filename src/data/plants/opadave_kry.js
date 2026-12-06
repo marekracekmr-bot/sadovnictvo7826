@@ -43,6 +43,20 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "caragana-arborescens",
+    name: "Karagana stromovitá",
+    latin: "Caragana arborescens",
+    family: "Bôbovité (Fabaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/caragana-arborescens1.jpg",
+      "opadave_kry/caragana-arborescens2.jpg",
+      "opadave_kry/caragana-arborescens3.jpg",
+      "opadave_kry/caragana-arborescens4.jpg",
+    ]
+  },
+
 {
     id: "chaenomeles-japonica",
     name: "Dulovec japonský",
