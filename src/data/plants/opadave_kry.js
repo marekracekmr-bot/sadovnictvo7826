@@ -88,6 +88,21 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "cornus-sanguinea",
+    name: "Svíb krvavý",
+    latin: "Cornus sanguinea",
+    family: "Drieňovité (Cornaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cornus-sanguinea1.jpg",
+      "opadave_kry/cornus-sanguinea2.jpg",
+      "opadave_kry/cornus-sanguinea3.jpg",
+      "opadave_kry/cornus-sanguinea4.jpg",
+      "opadave_kry/cornus-sanguinea5.jpg",
+      "opadave_kry/cornus-sanguinea6.jpg",
+    ]
+  },
 
 
 
