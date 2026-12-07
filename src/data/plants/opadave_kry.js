@@ -133,7 +133,19 @@ const opadaveKry = [
     ]
   },
 
-
+{
+    id: "corylus-maxima",
+    name: "Lieska najväčšia",
+    latin: "Corylus maxima",
+    family: "Brezovité (Betulaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/corylus-maxima1.jpg",
+      "opadave_kry/corylus-maxima2.jpg",
+      "opadave_kry/corylus-maxima3.jpg",
+      "opadave_kry/corylus-maxima4.jpg",
+    ]
+  },
 
 ];
 
