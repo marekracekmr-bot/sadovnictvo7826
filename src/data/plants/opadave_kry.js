@@ -161,6 +161,20 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "cotinus-coggygria",
+    name: "Škumpa vlasatá",
+    latin: "Cotinus coggygria",
+    family: "Obličkovcovité (Anacardiaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cotinus-coggygria1.jpg",
+      "opadave_kry/cotinus-coggygria2.jpg",
+      "opadave_kry/cotinus-coggygria3.jpg",
+      "opadave_kry/cotinus-coggygria4.jpg",
+    ]
+  },
+
 ];
 
 export default opadaveKry;
