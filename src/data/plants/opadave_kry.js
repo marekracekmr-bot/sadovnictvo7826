@@ -133,6 +133,20 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "corylus-avellana",
+    name: "Lieska obyčajná",
+    latin: "Corylus avellana",
+    family: "Brezovité (Betulaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/corylus-avellana1.jpg",
+      "opadave_kry/corylus-avellana2.jpg",
+      "opadave_kry/corylus-avellana3.jpg",
+      "opadave_kry/corylus-avellana4.jpg",
+    ]
+  },
+
 {
     id: "corylus-maxima",
     name: "Lieska najväčšia",
