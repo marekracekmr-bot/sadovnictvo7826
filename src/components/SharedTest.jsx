@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
 import GroupOrganizer from "./GroupOrganizer";
@@ -30,6 +30,10 @@ function SharedTest({ category, goBack }) {
   const [answerResult, setAnswerResult] = useState(null);
   const [testStartTime, setTestStartTime] = useState(null);
   const [testTime, setTestTime] = useState(0);
+  const [localQuestion, setLocalQuestion] = useState(1);
+  const [localFinished, setLocalFinished] = useState(false);
+
+  const nextQuestionTimerRef = useRef(null);
 
   // =========================================
   // KATEGÓRIE
@@ -83,7 +87,7 @@ function SharedTest({ category, goBack }) {
     }
 
     const currentQuestion =
-      Number(room.current_question || 0);
+      Number(localQuestion || 0);
 
     if (currentQuestion < 1) {
       return null;
@@ -213,32 +217,74 @@ function SharedTest({ category, goBack }) {
       }
 
       const {
-        data: playerData,
-        error: playerError
+        data: existingPlayer,
+        error: existingError
       } = await supabase
         .from("shared_test_players")
-        .insert([
-          {
-            room_id: roomData.id,
-            name: trimmedName,
-            score: 0,
-            current_answer: null,
-            answered: false,
-            finished: false
-          }
-        ])
-        .select()
-        .single();
+        .select("*")
+        .eq("room_id", roomData.id)
+        .eq("name", trimmedName)
+        .order("joined_at", {
+          ascending: true
+        })
+        .limit(1)
+        .maybeSingle();
 
-      if (playerError) {
-        throw playerError;
+      if (existingError) {
+        throw existingError;
       }
+
+      let playerData = existingPlayer;
+
+      if (!playerData) {
+        const {
+          data: insertedPlayer,
+          error: playerError
+        } = await supabase
+          .from("shared_test_players")
+          .insert([
+            {
+              room_id: roomData.id,
+              name: trimmedName,
+              score: 0,
+              current_answer: "0",
+              answered: false,
+              finished: false
+            }
+          ])
+          .select()
+          .single();
+
+        if (playerError) {
+          throw playerError;
+        }
+
+        playerData = insertedPlayer;
+      }
+
+      const totalQuestions =
+        Number(roomData.total_questions || 1);
+      const answeredCount =
+        Math.max(0, Number(playerData.current_answer || 0));
+      const resumeQuestion =
+        Math.min(totalQuestions, answeredCount + 1);
+      const alreadyDone =
+        Boolean(playerData.finished) ||
+        answeredCount >= totalQuestions;
 
       setRoom(roomData);
       setPlayer(playerData);
+      setLocalQuestion(resumeQuestion);
+      setLocalFinished(alreadyDone);
       setAnswerResult(null);
       setOptions([]);
       setPhotoIndex(0);
+      setTestStartTime(
+        roomData.status === "running" && !alreadyDone
+          ? Date.now()
+          : null
+      );
+      setTestTime(0);
       setMode("player");
 
     } catch (err) {
@@ -391,6 +437,7 @@ function SharedTest({ category, goBack }) {
     if (
       !room ||
       room.status !== "running" ||
+      localFinished ||
       Number(room.test_type) !== 1
     ) {
       return;
@@ -407,10 +454,7 @@ function SharedTest({ category, goBack }) {
     setPhotoIndex(0);
     createOptions(currentPlant);
 
-    if (
-      Number(room.current_question) === 1 &&
-      !testStartTime
-    ) {
+    if (!testStartTime) {
 
       setTestStartTime(
         Date.now()
@@ -419,9 +463,54 @@ function SharedTest({ category, goBack }) {
     }
 
   }, [
-    room?.current_question,
-    room?.status
+    localQuestion,
+    room?.status,
+    localFinished
   ]);
+
+  // =========================================
+  // UKONČENIE ČASOVAČA PRI SKONČENÍ TESTU
+  // =========================================
+
+  useEffect(() => {
+
+    const isDone =
+      room?.status === "finished" ||
+      localFinished;
+
+    if (!isDone) {
+      return;
+    }
+
+    if (nextQuestionTimerRef.current) {
+      clearTimeout(nextQuestionTimerRef.current);
+      nextQuestionTimerRef.current = null;
+    }
+
+    if (testStartTime) {
+      setTestTime(
+        Math.max(
+          0,
+          Math.floor(
+            (Date.now() - testStartTime) / 1000
+          )
+        )
+      );
+    }
+
+  }, [
+    room?.status,
+    localFinished,
+    testStartTime
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (nextQuestionTimerRef.current) {
+        clearTimeout(nextQuestionTimerRef.current);
+      }
+    };
+  }, []);
 
   // =========================================
   // AUTOMATICKÉ MENENIE FOTOGRAFIÍ
@@ -454,7 +543,7 @@ function SharedTest({ category, goBack }) {
 
   }, [
     room?.status,
-    room?.current_question,
+    localQuestion,
     options,
     answerResult
   ]);
@@ -469,7 +558,8 @@ function SharedTest({ category, goBack }) {
       answerResult ||
       !player ||
       !room ||
-      room.status !== "running"
+      room.status !== "running" ||
+      localFinished
     ) {
       return;
     }
@@ -485,11 +575,40 @@ function SharedTest({ category, goBack }) {
       String(selectedPlant.id) ===
       String(correctPlant.id);
 
+    const totalQuestions =
+      Number(room.total_questions || 0);
+    const currentQ =
+      Number(localQuestion || 1);
+    const isLast =
+      currentQ >= totalQuestions;
+    const newScore =
+      Number(player.score || 0) +
+      (correct ? 1 : 0);
+
     setAnswerResult({
       correct,
       selected: selectedPlant,
       correctPlant
     });
+
+    if (nextQuestionTimerRef.current) {
+      clearTimeout(nextQuestionTimerRef.current);
+    }
+
+    nextQuestionTimerRef.current =
+      setTimeout(() => {
+        nextQuestionTimerRef.current = null;
+
+        if (isLast) {
+          setLocalFinished(true);
+        } else {
+          setLocalQuestion(
+            (prev) => prev + 1
+          );
+          setAnswerResult(null);
+          setPhotoIndex(0);
+        }
+      }, 3000);
 
     try {
 
@@ -499,9 +618,10 @@ function SharedTest({ category, goBack }) {
       } = await supabase
         .from("shared_test_players")
         .update({
-          current_answer:
-            selectedPlant.id,
-          answered: true
+          score: newScore,
+          current_answer: String(currentQ),
+          answered: true,
+          finished: isLast
         })
         .eq("id", player.id)
         .select()
@@ -529,16 +649,9 @@ function SharedTest({ category, goBack }) {
 
   async function leaveRoom() {
 
-    if (player?.id) {
-
-      await supabase
-        .from("shared_test_players")
-        .delete()
-        .eq(
-          "id",
-          player.id
-        );
-
+    if (nextQuestionTimerRef.current) {
+      clearTimeout(nextQuestionTimerRef.current);
+      nextQuestionTimerRef.current = null;
     }
 
     setRoom(null);
@@ -550,6 +663,8 @@ function SharedTest({ category, goBack }) {
     setPhotoIndex(0);
     setTestStartTime(null);
     setTestTime(0);
+    setLocalQuestion(1);
+    setLocalFinished(false);
 
   }
 
@@ -755,20 +870,20 @@ function SharedTest({ category, goBack }) {
         .join(", ");
 
     const currentQuestion =
-      Number(
-        room?.current_question || 0
-      );
+      Number(localQuestion || 1);
 
     const totalQuestions =
       Number(
         room?.total_questions || 0
       );
 
-    const testRunning =
-      room?.status === "running";
-
     const testFinished =
-      room?.status === "finished";
+      room?.status === "finished" ||
+      localFinished;
+
+    const testRunning =
+      room?.status === "running" &&
+      !testFinished;
 
     const currentPlant =
       getCurrentPlant();
@@ -1037,7 +1152,9 @@ function SharedTest({ category, goBack }) {
                     marginTop: "15px"
                   }}
                 >
-                  ⏳ Čakaj na organizátora...
+                  {localQuestion >= totalQuestions
+                    ? "⏳ Vyhodnocujem test o 3 sekundy..."
+                    : "⏳ Ďalšia otázka o 3 sekundy..."}
                 </div>
 
               </div>

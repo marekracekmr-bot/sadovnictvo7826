@@ -949,25 +949,6 @@ function GroupOrganizer({ category, goBack }) {
 
     try {
 
-      const currentQuestion =
-        Number(
-          room.current_question || 0
-        );
-
-      const totalQuestions =
-        Number(
-          room.total_questions || 0
-        );
-
-      if (
-        room.status === "running" &&
-        currentQuestion === totalQuestions
-      ) {
-
-        await evaluateCurrentQuestion();
-
-      }
-
       const {
         data,
         error: updateError
@@ -1037,7 +1018,14 @@ function GroupOrganizer({ category, goBack }) {
   const answeredPlayers =
     players.filter(
       (player) =>
-        player.answered
+        player.answered || Number(player.current_answer || 0) > 0
+    ).length;
+
+  const finishedPlayers =
+    players.filter(
+      (player) =>
+        Boolean(player.finished) ||
+        (totalQuestions > 0 && Number(player.current_answer || 0) >= totalQuestions)
     ).length;
 
   const testRunning =
@@ -1054,59 +1042,45 @@ function GroupOrganizer({ category, goBack }) {
     player
   ) {
 
-    let correct =
-      Number(
-        player.score || 0
-      );
-
-    const answerKey =
-      `${player.id}-${currentQuestion}`;
-
-    const isCurrentEvaluated =
-      processedAnswersRef.current.has(answerKey);
-
-    if (
-      testRunning &&
-      player.answered &&
-      !isCurrentEvaluated &&
-      currentQuestionPlant
-    ) {
-      const isCurrentCorrect =
-        String(player.current_answer) ===
-        String(currentQuestionPlant.id);
-
-      if (isCurrentCorrect) {
-        correct += 1;
-      }
-    }
-
     const total =
       totalQuestions;
 
-    // Počet doteraz položených/vyhodnotených otázok testu
-    let evaluatedCount = 0;
+    const answeredCount =
+      Math.min(
+        total,
+        Math.max(
+          0,
+          Number(player.current_answer || 0)
+        )
+      );
 
-    if (testFinished) {
-      evaluatedCount = total;
-    } else if (testRunning && currentQuestion > 0) {
-      evaluatedCount =
-        player.answered || isCurrentEvaluated
-          ? currentQuestion
-          : currentQuestion - 1;
-    }
+    const correct =
+      Math.min(
+        answeredCount,
+        Math.max(
+          0,
+          Number(player.score || 0)
+        )
+      );
 
-    const wrong = Math.max(0, evaluatedCount - correct);
+    const wrong = Math.max(0, answeredCount - correct);
 
     const percentage =
-      evaluatedCount > 0
-        ? Math.round((correct / evaluatedCount) * 100)
+      answeredCount > 0
+        ? Math.round((correct / answeredCount) * 100)
         : 0;
+
+    const isDone =
+      Boolean(player.finished) ||
+      (total > 0 && answeredCount >= total);
 
     return {
       correct,
       wrong,
+      answeredCount,
       total,
-      percentage
+      percentage,
+      isDone
     };
 
   }
@@ -1187,115 +1161,66 @@ function GroupOrganizer({ category, goBack }) {
               <hr />
 
               <h2 style={{ margin: "8px 0" }}>
-                📝 Otázka{" "}
-                {currentQuestion} /{" "}
-                {totalQuestions}
+                📝 Priebeh testu
               </h2>
-
-              {currentQuestionPlant && (
-                <div
-                  key={`org-question-${currentQuestion}`}
-                  style={{
-                    margin: "10px 0",
-                    padding: "10px",
-                    border:
-                      "2px solid #2196f3",
-                    borderRadius:
-                      "10px",
-                    background:
-                      "#e3f2fd"
-                  }}
-                >
-
-                  <p style={{ margin: "0 0 4px 0", fontSize: "14px" }}>
-                    Ktorá rastlina je:
-                  </p>
-
-                  <div
-                    style={{
-                      fontSize: "22px"
-                    }}
-                  >
-                    <i translate="no">
-                      {currentQuestionPlant.latin}
-                    </i>
-                  </div>
-
-                </div>
-              )}
 
               <div
                 style={{
                   margin: "10px 0",
-                  padding: "8px 12px",
+                  padding: "10px 12px",
                   border:
                     "2px solid #4caf50",
                   borderRadius:
                     "10px",
-                  fontSize: "15px"
+                  fontSize: "15px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px"
                 }}
               >
-                Odpovedalo:{" "}
-                <strong>
-                  {answeredPlayers}
-                </strong>{" "}
-                z{" "}
-                <strong>
-                  {players.length}
-                </strong>
+                <div>
+                  Odpovedalo:{" "}
+                  <strong>
+                    {answeredPlayers}
+                  </strong>{" "}
+                  z{" "}
+                  <strong>
+                    {players.length}
+                  </strong>
+                </div>
+                <div>
+                  Dokončilo test:{" "}
+                  <strong>
+                    {finishedPlayers}
+                  </strong>{" "}
+                  z{" "}
+                  <strong>
+                    {players.length}
+                  </strong>
+                </div>
               </div>
 
               <button
                 onClick={
-                  nextQuestion
+                  finishTest
                 }
                 disabled={
-                  changingQuestion
+                  finishing
                 }
                 style={{
                   fontSize:
                     "16px",
                   padding:
-                    "10px 20px"
+                    "10px 20px",
+                  marginTop: "6px"
                 }}
               >
 
-                {changingQuestion
-                  ? "⏳ Vyhodnocujem..."
-                  : currentQuestion >=
-                    totalQuestions
-                  ? "✅ Vyhodnotiť poslednú otázku"
-                  : "➡ Ďalšia otázka"}
+                {finishing
+                  ? "⏳ Ukončujem..."
+                  : "🏁 Ukončiť test"}
 
               </button>
-
-              {currentQuestion >=
-                totalQuestions && (
-                <>
-                  <br />
-                  <button
-                    onClick={
-                      finishTest
-                    }
-                    disabled={
-                      finishing
-                    }
-                    style={{
-                      fontSize:
-                        "16px",
-                      padding:
-                        "10px 20px",
-                      marginTop: "6px"
-                    }}
-                  >
-
-                    {finishing
-                      ? "⏳ Ukončujem..."
-                      : "🏁 Ukončiť test"}
-
-                  </button>
-                </>
-              )}
 
             </>
           )}
@@ -1587,13 +1512,17 @@ function GroupOrganizer({ category, goBack }) {
                           justifyContent: "space-between",
                           alignItems: "center",
                           padding: "5px 10px",
-                          border: player.answered
+                          border: score.isDone
                             ? "1px solid #66bb6a"
-                            : "1px solid #ef5350",
+                            : score.answeredCount > 0
+                              ? "1px solid #90caf9"
+                              : "1px solid #ccc",
                           borderRadius: "6px",
-                          background: player.answered
+                          background: score.isDone
                             ? "#c8e6c9"
-                            : "#ffcdd2",
+                            : score.answeredCount > 0
+                              ? "#e3f2fd"
+                              : "#f5f5f5",
                           fontSize: "15px",
                           lineHeight: "1.2"
                         }}
@@ -1605,6 +1534,17 @@ function GroupOrganizer({ category, goBack }) {
                         </strong>
 
                         <span>
+                          <span
+                            style={{
+                              color: "#555",
+                              marginRight: "8px",
+                              fontSize: "13px"
+                            }}
+                          >
+                            {score.isDone
+                              ? "✅ Hotovo"
+                              : `${score.answeredCount}/${score.total}`}
+                          </span>
                           <span
                             style={{
                               color: "#1b5e20",
