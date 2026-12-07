@@ -181,7 +181,7 @@ function App() {
   // Heslo sa overuje iba tam.
   // =========================================
 
-  if (category && mode === "shared-test") {
+  if (mode === "shared-test") {
     return (
       <SharedTest
         category={category}
@@ -570,6 +570,17 @@ function App() {
       <p>
         Precvičovanie a testovanie rastlín
       </p>
+
+      <div style={{ margin: "20px 0" }}>
+        <button
+          onClick={() => {
+            setCategory(null);
+            setMode("shared-test");
+          }}
+        >
+          👥 Skupinové testovanie
+        </button>
+      </div>
 
       <h2>Vyber kategóriu</h2>
 

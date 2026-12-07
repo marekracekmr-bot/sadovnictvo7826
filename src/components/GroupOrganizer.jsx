@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
+import { parseCategories } from "../utils/plantMatching";
 
 function GroupOrganizer({ category, goBack }) {
 
+  const [selectedCategories, setSelectedCategories] = useState(
+    category ? [category] : []
+  );
   const [testType, setTestType] = useState("");
   const [testLimit, setTestLimit] = useState("");
   const [allPlants, setAllPlants] = useState(false);
@@ -38,57 +42,114 @@ function GroupOrganizer({ category, goBack }) {
     useRef(new Set());
 
   // =========================================
-  // RASTLINY KATEGÓRIE
-  // =========================================
-
-  const categoryPlants = plants.filter(
-    (plant) =>
-      plant.category === category
-  );
-
-  // =========================================
   // KATEGÓRIE
   // =========================================
 
-  const categories = {
-    vzdyzelene_kry: {
+  const categoryList = [
+    {
+      value: "vzdyzelene_kry",
       name: "Vždyzelené listnaté kry",
       icon: "🌿"
     },
-
-    popinave: {
+    {
+      value: "popinave",
       name: "Popínavé rastliny",
       icon: "🌱"
     },
-
-    ihlicnany: {
+    {
+      value: "ihlicnany",
       name: "Ihličnany",
       icon: "🌲"
     },
-
-    opadave_stromy: {
+    {
+      value: "opadave_stromy",
       name: "Opadavé listnaté stromy",
       icon: "🌳"
     },
-
-    opadave_kry: {
+    {
+      value: "opadave_kry",
       name: "Opadavé listnaté kry",
       icon: "🍂"
     },
-
-    buriny: {
+    {
+      value: "buriny",
       name: "Buriny",
       icon: "🌵"
     },
-
-    crep_kvet_okrasne_listom: {
+    {
+      value: "crep_kvet_okrasne_listom",
       name: "Črepníkové kvety okrasné listom",
       icon: "🪴"
     }
-  };
+  ];
 
-  const selectedCategory =
-    categories[category];
+  const categories = Object.fromEntries(
+    categoryList.map((item) => [
+      item.value,
+      { name: item.name, icon: item.icon }
+    ])
+  );
+
+  // =========================================
+  // RASTLINY VYBRANÝCH KATEGÓRIÍ
+  // =========================================
+
+  const activeCategoryKeys = room?.category
+    ? parseCategories(room.category)
+    : selectedCategories;
+
+  const categoryPlants = plants.filter(
+    (plant) =>
+      activeCategoryKeys.includes(plant.category)
+  );
+
+  function formatCategoriesLabel(keys) {
+    if (!keys || keys.length === 0) {
+      return "Žiadna vybraná kategória";
+    }
+
+    return keys
+      .map((key) => {
+        const info = categories[key];
+        return info ? `${info.icon} ${info.name}` : key;
+      })
+      .join(", ");
+  }
+
+  function updateTestLimitForCategories(nextSelected) {
+    if (!allPlants) {
+      return;
+    }
+
+    const nextCount = plants.filter((plant) =>
+      nextSelected.includes(plant.category)
+    ).length;
+
+    setTestLimit(nextCount > 0 ? String(nextCount) : "");
+  }
+
+  function toggleCategory(catValue) {
+    setSelectedCategories((prev) => {
+      const exists = prev.includes(catValue);
+      const next = exists
+        ? prev.filter((item) => item !== catValue)
+        : [...prev, catValue];
+
+      updateTestLimitForCategories(next);
+      return next;
+    });
+  }
+
+  function toggleAllCategories() {
+    const allSelected =
+      selectedCategories.length === categoryList.length;
+    const next = allSelected
+      ? []
+      : categoryList.map((item) => item.value);
+
+    setSelectedCategories(next);
+    updateTestLimitForCategories(next);
+  }
 
   // =========================================
   // NÁHODNÝ KÓD MIESTNOSTI
@@ -388,6 +449,15 @@ function GroupOrganizer({ category, goBack }) {
         return;
       }
 
+      if (selectedCategories.length === 0) {
+
+        setError(
+          "Vyber aspoň jednu kategóriu."
+        );
+
+        return;
+      }
+
       if (!testType) {
 
         setError(
@@ -479,7 +549,7 @@ function GroupOrganizer({ category, goBack }) {
               code,
 
             category:
-              category,
+              selectedCategories.join(","),
 
             test_type:
               Number(testType),
@@ -1068,9 +1138,8 @@ function GroupOrganizer({ category, goBack }) {
           👑 Organizátor testu
         </h1>
 
-        <h2>
-          {selectedCategory?.icon}{" "}
-          {selectedCategory?.name}
+        <h2 style={{ fontSize: "1.15rem", lineHeight: 1.4 }}>
+          {formatCategoriesLabel(activeCategoryKeys)}
         </h2>
 
         <div
@@ -1618,14 +1687,101 @@ function GroupOrganizer({ category, goBack }) {
         👑 Organizátor testu
       </h1>
 
-      <h2>
-        {selectedCategory?.icon}{" "}
-        {selectedCategory?.name}
-      </h2>
-
       <p>
         Nastav spoločný test:
       </p>
+
+      {/* ===================================
+          VÝBER KATEGÓRIÍ
+          =================================== */}
+
+      <div
+        style={{
+          margin: "15px auto",
+          padding: "14px 16px",
+          maxWidth: "460px",
+          border: "1px solid #ccc",
+          borderRadius: "10px",
+          background: "#fff",
+          textAlign: "left"
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "10px",
+            gap: "10px",
+            flexWrap: "wrap"
+          }}
+        >
+          <strong>Vyber kategórie:</strong>
+          <button
+            type="button"
+            onClick={toggleAllCategories}
+            style={{
+              fontSize: "13px",
+              padding: "5px 10px"
+            }}
+          >
+            {selectedCategories.length === categoryList.length
+              ? "Zrušiť výber"
+              : "Vybrať všetky"}
+          </button>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px"
+          }}
+        >
+          {categoryList.map((item) => {
+            const count = plants.filter(
+              (plant) => plant.category === item.value
+            ).length;
+            const checked = selectedCategories.includes(item.value);
+
+            return (
+              <label
+                key={item.value}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  cursor: "pointer",
+                  fontSize: "15px"
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleCategory(item.value)}
+                />
+                <span>
+                  {item.icon} {item.name}{" "}
+                  <small style={{ color: "#666" }}>
+                    ({count} rastlín)
+                  </small>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+
+        <p
+          style={{
+            margin: "10px 0 0",
+            fontSize: "14px",
+            color: "#444"
+          }}
+        >
+          Vybraných rastlín spolu:{" "}
+          <strong>{categoryPlants.length}</strong>
+        </p>
+      </div>
 
       {/* ===================================
           HESLO ORGANIZÁTORA
@@ -1674,7 +1830,7 @@ function GroupOrganizer({ category, goBack }) {
         type="number"
         min="1"
         max={
-          categoryPlants.length
+          Math.max(1, categoryPlants.length)
         }
         value={
           testLimit

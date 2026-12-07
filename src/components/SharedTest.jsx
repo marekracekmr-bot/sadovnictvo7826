@@ -3,6 +3,10 @@ import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
 import GroupOrganizer from "./GroupOrganizer";
 import { validateCleanText } from "../utils/profanityFilter";
+import {
+  parseCategories,
+  pickSmartOptions
+} from "../utils/plantMatching";
 
 function SharedTest({ category, goBack }) {
 
@@ -117,30 +121,23 @@ function SharedTest({ category, goBack }) {
       return;
     }
 
+    const roomCategoryKeys =
+      parseCategories(room?.category);
+
     const categoryPlants =
       plants.filter(
         (plant) =>
-          plant.category === room?.category
+          roomCategoryKeys.includes(
+            plant.category
+          )
       );
 
-    const wrongPlants =
-      categoryPlants
-        .filter(
-          (plant) =>
-            String(plant.id) !==
-            String(correctPlant.id)
-        )
-        .sort(
-          () => Math.random() - 0.5
-        )
-        .slice(0, 3);
-
-    const result = [
-      correctPlant,
-      ...wrongPlants
-    ].sort(
-      () => Math.random() - 0.5
-    );
+    const result =
+      pickSmartOptions(
+        correctPlant,
+        categoryPlants,
+        4
+      );
 
     setOptions(result);
   }
@@ -744,8 +741,18 @@ function SharedTest({ category, goBack }) {
 
   if (mode === "player") {
 
-    const selectedCategory =
-      categories[room?.category];
+    const roomCategoryKeys =
+      parseCategories(room?.category);
+
+    const categoriesLabel =
+      roomCategoryKeys
+        .map((key) => {
+          const info = categories[key];
+          return info
+            ? `${info.icon} ${info.name}`
+            : key;
+        })
+        .join(", ");
 
     const currentQuestion =
       Number(
@@ -782,9 +789,8 @@ function SharedTest({ category, goBack }) {
             👤 Hráč
           </h1>
 
-          <h2>
-            {selectedCategory?.icon}{" "}
-            {selectedCategory?.name}
+          <h2 style={{ fontSize: "1.15rem", lineHeight: 1.4 }}>
+            {categoriesLabel}
           </h2>
 
           <p>
