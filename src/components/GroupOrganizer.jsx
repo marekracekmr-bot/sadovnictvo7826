@@ -425,7 +425,7 @@ function GroupOrganizer({ category, goBack }) {
 
         const perStudent = Number(questionsPerStudent);
         if (!perStudent || perStudent < 1) {
-          setError("Zadaj platný počet otázok na jedného žiaka (min. 1).");
+          setError("Zadaj platný počet otázok pre každého žiaka (min. 1).");
           return;
         }
 
@@ -825,17 +825,14 @@ function GroupOrganizer({ category, goBack }) {
     const scoreA = getPlayerScoreText(a);
     const scoreB = getPlayerScoreText(b);
 
-    // 1. Primárne podľa percent (od najvyššieho po najnižšie)
     if (scoreB.percentage !== scoreA.percentage) {
       return scoreB.percentage - scoreA.percentage;
     }
 
-    // 2. Pri rovnakom percente uprednostníme viac správnych odpovedí
     if (scoreB.correct !== scoreA.correct) {
       return scoreB.correct - scoreA.correct;
     }
 
-    // 3. Pri rovnakej zhode menej chýb
     if (scoreA.wrong !== scoreB.wrong) {
       return scoreA.wrong - scoreB.wrong;
     }
@@ -1281,6 +1278,7 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   const parsedStudentCount = parseStudentNames(studentsText).length;
+  const perStudentNum = Math.max(0, Number(questionsPerStudent) || 0);
 
   return (
     <div className="app">
@@ -1451,7 +1449,7 @@ function GroupOrganizer({ category, goBack }) {
           }}
         >
           <p style={{ margin: "0 0 6px", fontWeight: "bold" }}>
-            Koľko otázok dostane každý žiak?
+            Počet otázok pre každého jedného žiaka:
           </p>
           <input
             type="number"
@@ -1487,11 +1485,18 @@ function GroupOrganizer({ category, goBack }) {
           />
           <p style={{ margin: "6px 0 0", fontSize: "14px", color: "#444" }}>
             Zadaných žiakov: <strong>{parsedStudentCount}</strong>
-            {parsedStudentCount > 0 && Number(questionsPerStudent) > 0 && (
+            {parsedStudentCount > 0 && perStudentNum > 0 && (
               <>
                 {" "}
-                &nbsp;|&nbsp; Spolu otázok:{" "}
-                <strong>{parsedStudentCount * Number(questionsPerStudent)}</strong>
+                &nbsp;|&nbsp; Každý žiak dostane:{" "}
+                <strong>
+                  {perStudentNum}{" "}
+                  {perStudentNum === 1
+                    ? "otázku"
+                    : perStudentNum >= 2 && perStudentNum <= 4
+                      ? "otázky"
+                      : "otázok"}
+                </strong>
               </>
             )}
           </p>

@@ -7,6 +7,8 @@ function GroupOralTest2({
   studentNames,
   goBack
 }) {
+  const perStudentCount = Math.max(1, Number(questionsPerStudent) || 1);
+
   // Rastliny z vybraných kategórií, ktoré majú aspoň jeden obrázok
   const availablePlants = plants.filter(
     (plant) =>
@@ -27,12 +29,11 @@ function GroupOralTest2({
 
   // Vytvorenie spravodlivého náhodného poradia žiakov po kolách:
   // Každý žiak ide v každom kole práve raz v náhodnom poradí,
-  // takže všetci majú presne rovnaký počet otázok.
+  // takže každý žiak dostane presne `perStudentCount` otázok.
   function buildTurnQueue(studentsList, perStudent) {
     const queue = [];
     for (let round = 0; round < perStudent; round++) {
       const roundOrder = shuffleArray(studentsList.map((s) => s.id));
-      // Aby ten istý žiak nešiel dvakrát hneď po sebe na prelome kôl
       if (
         queue.length > 0 &&
         roundOrder.length > 1 &&
@@ -70,36 +71,16 @@ function GroupOralTest2({
     return queue.slice(0, totalTurns);
   }
 
-  const [students, setStudents] = useState(() =>
-    studentNames.map((name, idx) => ({
-      id: `student-${idx}-${Date.now()}`,
-      name: name.trim(),
-      correct: 0,
-      answered: 0
-    }))
-  );
-
-  const [turnQueue, setTurnQueue] = useState(() =>
-    buildTurnQueue(
-      studentNames.map((name, idx) => ({
-        id: `student-${idx}-${Date.now()}`,
-        name: name.trim()
-      })),
-      questionsPerStudent
-    )
-  );
-
-  const [plantQueue, setPlantQueue] = useState(() =>
-    buildPlantQueue(studentNames.length * questionsPerStudent)
-  );
-
+  const [students, setStudents] = useState([]);
+  const [turnQueue, setTurnQueue] = useState([]);
+  const [plantQueue, setPlantQueue] = useState([]);
   const [turnIndex, setTurnIndex] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [autoPhoto, setAutoPhoto] = useState(true);
   const [showPlantAnswer, setShowPlantAnswer] = useState(false);
   const [finished, setFinished] = useState(false);
 
-  // Jednotná inicializácia pri štarte (aby sa zhodovali ID žiakov v students a turnQueue)
+  // Jednotná inicializácia pri štarte a prednačítanie všetkých obrázkov do pamäte
   useEffect(() => {
     const initialStudents = studentNames.map((name, idx) => ({
       id: `student-${idx}`,
@@ -108,16 +89,28 @@ function GroupOralTest2({
       answered: 0
     }));
 
-    const totalTurns = initialStudents.length * questionsPerStudent;
+    const totalTurns = initialStudents.length * perStudentCount;
+    const generatedPlants = buildPlantQueue(totalTurns);
+
     setStudents(initialStudents);
-    setTurnQueue(buildTurnQueue(initialStudents, questionsPerStudent));
-    setPlantQueue(buildPlantQueue(totalTurns));
+    setTurnQueue(buildTurnQueue(initialStudents, perStudentCount));
+    setPlantQueue(generatedPlants);
     setTurnIndex(0);
     setPhotoIndex(0);
     setAutoPhoto(true);
     setShowPlantAnswer(false);
     setFinished(false);
-  }, []);
+
+    // Prednačítanie všetkých fotografií vybraných rastlín, aby pri prepínaní neskákali
+    const uniquePhotos = new Set();
+    generatedPlants.forEach((plant) => {
+      (plant.images || []).forEach((img) => uniquePhotos.add(img));
+    });
+    uniquePhotos.forEach((imgPath) => {
+      const preloadImg = new Image();
+      preloadImg.src = `/plants/${imgPath}`;
+    });
+  }, [studentNames, perStudentCount]);
 
   const totalTurns = turnQueue.length;
   const currentStudentId = !finished ? turnQueue[turnIndex] : null;
@@ -188,10 +181,10 @@ function GroupOralTest2({
       correct: 0,
       answered: 0
     }));
-    const total = resetStudents.length * questionsPerStudent;
+    const total = resetStudents.length * perStudentCount;
 
     setStudents(resetStudents);
-    setTurnQueue(buildTurnQueue(resetStudents, questionsPerStudent));
+    setTurnQueue(buildTurnQueue(resetStudents, perStudentCount));
     setPlantQueue(buildPlantQueue(total));
     setTurnIndex(0);
     setPhotoIndex(0);
@@ -251,7 +244,15 @@ function GroupOralTest2({
             borderRadius: "12px"
           }}
         >
-          <h2 style={{ marginTop: 0 }}>Výsledky žiakov</h2>
+          <h2 style={{ marginTop: 0 }}>
+            Výsledky žiakov ({perStudentCount}{" "}
+            {perStudentCount === 1
+              ? "otázka na žiaka"
+              : perStudentCount >= 2 && perStudentCount <= 4
+                ? "otázky na žiaka"
+                : "otázok na žiaka"}
+            )
+          </h2>
 
           <div
             style={{
@@ -335,7 +336,13 @@ function GroupOralTest2({
         </button>
 
         <div style={{ fontSize: "15px", fontWeight: "bold", color: "#444" }}>
-          Otázka {turnIndex + 1} / {totalTurns} &nbsp;|&nbsp; ({questionsPerStudent} na žiaka)
+          Každý žiak dostane: {perStudentCount}{" "}
+          {perStudentCount === 1
+            ? "otázku"
+            : perStudentCount >= 2 && perStudentCount <= 4
+              ? "otázky"
+              : "otázok"}{" "}
+          &nbsp;|&nbsp; Celkovo: {turnIndex + 1} / {totalTurns}
         </div>
 
         <button
@@ -367,7 +374,7 @@ function GroupOralTest2({
           margin: "0 auto"
         }}
       >
-        {/* ĽAVÁ ČASŤ – OBRÁZOK RASTLINY */}
+        {/* ĽAVÁ ČASŤ – PEVNÝ RÁMČEK PRE OBRÁZOK RASTLINY (BEZ SKÁKANIA) */}
         <div
           style={{
             flex: "1 1 520px",
@@ -379,25 +386,35 @@ function GroupOralTest2({
             boxSizing: "border-box"
           }}
         >
-          {currentPhoto && (
-            <img
-              key={`${turnIndex}-${currentPhoto}`}
-              src={`/plants/${currentPhoto}`}
-              alt="Rastlina"
-              onClick={handleNextPhoto}
-              title="Kliknutím prepneš ďalšiu fotografiu"
-              style={{
-                width: "100%",
-                maxHeight: "480px",
-                objectFit: "contain",
-                borderRadius: "10px",
-                display: "block",
-                margin: "0 auto",
-                cursor: photos.length > 1 ? "pointer" : "default",
-                background: "#f9f9f9"
-              }}
-            />
-          )}
+          <div
+            onClick={handleNextPhoto}
+            title="Kliknutím prepneš ďalšiu fotografiu"
+            style={{
+              width: "100%",
+              height: "440px",
+              borderRadius: "10px",
+              background: "#f4f6f4",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
+              cursor: photos.length > 1 ? "pointer" : "default"
+            }}
+          >
+            {currentPhoto && (
+              <img
+                src={`/plants/${currentPhoto}`}
+                alt="Rastlina"
+                decoding="sync"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  display: "block"
+                }}
+              />
+            )}
+          </div>
 
           <div
             style={{
@@ -410,7 +427,8 @@ function GroupOralTest2({
             }}
           >
             <small style={{ color: "#666" }}>
-              Fotografia {(photoIndex % Math.max(1, photos.length)) + 1} / {photos.length}
+              Fotografia {(photoIndex % Math.max(1, photos.length)) + 1} /{" "}
+              {photos.length}
             </small>
 
             <button
@@ -468,10 +486,23 @@ function GroupOralTest2({
                 textAlign: "center"
               }}
             >
-              <div style={{ fontSize: "13px", color: "#e65100", fontWeight: "bold" }}>
-                PRÁVE ODPOVEDÁ:
+              <div
+                style={{
+                  fontSize: "13px",
+                  color: "#e65100",
+                  fontWeight: "bold"
+                }}
+              >
+                PRÁVE ODPOVEDÁ (otázka {activeStudent.answered + 1} z{" "}
+                {perStudentCount}):
               </div>
-              <div style={{ fontSize: "24px", fontWeight: "900", color: "#bf360c" }}>
+              <div
+                style={{
+                  fontSize: "24px",
+                  fontWeight: "900",
+                  color: "#bf360c"
+                }}
+              >
                 {activeStudent.name}
               </div>
             </div>
@@ -504,22 +535,40 @@ function GroupOralTest2({
                     boxShadow: isActive
                       ? "0 0 8px rgba(255, 152, 0, 0.45)"
                       : "none",
-                    transition: "all 0.2s"
+                    transition: "background-color 0.2s, border-color 0.2s"
                   }}
                 >
-                  {/* MENO ŽIAKA */}
+                  {/* MENO ŽIAKA A POČET JEHO OTÁZOK */}
                   <div
                     style={{
-                      fontSize: isActive ? "19px" : "16px",
-                      fontWeight: isActive ? "900" : "bold",
-                      color: isActive ? "#d84315" : "#222",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
                       overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
                       paddingRight: "8px"
                     }}
                   >
-                    {isActive ? `👉 ${student.name}` : student.name}
+                    <span
+                      style={{
+                        fontSize: isActive ? "19px" : "16px",
+                        fontWeight: isActive ? "900" : "bold",
+                        color: isActive ? "#d84315" : "#222",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap"
+                      }}
+                    >
+                      {isActive ? `👉 ${student.name}` : student.name}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "12px",
+                        color: "#666",
+                        flexShrink: 0
+                      }}
+                    >
+                      ({student.answered}/{perStudentCount})
+                    </span>
                   </div>
 
                   {/* ZELENÁ KVAČKA, ČERVENÁ KVAČKA A PERCENTO */}
