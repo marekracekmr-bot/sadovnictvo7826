@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
 import { parseCategories } from "../utils/plantMatching";
+import GroupOralTest2 from "./GroupOralTest2";
 
 function GroupOrganizer({ category, goBack }) {
 
@@ -11,6 +12,15 @@ function GroupOrganizer({ category, goBack }) {
   const [testType, setTestType] = useState("");
   const [testLimit, setTestLimit] = useState("");
   const [allPlants, setAllPlants] = useState(false);
+
+  // =========================================
+  // STAVY PRE SKUPINOVÝ TEST 2 (ÚSTNY NA NOTEBOOKU)
+  // =========================================
+
+  const [questionsPerStudent, setQuestionsPerStudent] = useState("2");
+  const [studentsText, setStudentsText] = useState("");
+  const [oralTest2Active, setOralTest2Active] = useState(false);
+  const [oralStudentsList, setOralStudentsList] = useState([]);
 
   // =========================================
   // HESLO ORGANIZÁTORA
@@ -154,6 +164,17 @@ function GroupOrganizer({ category, goBack }) {
 
     setSelectedCategories(next);
     updateTestLimitForCategories(next);
+  }
+
+  // =========================================
+  // PARSOVANIE ZOZNAMU ŽIAKOV PRE TEST 2
+  // =========================================
+
+  function parseStudentNames(rawText) {
+    return String(rawText || "")
+      .split(/[\n,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
   }
 
   // =========================================
@@ -346,7 +367,7 @@ function GroupOrganizer({ category, goBack }) {
   }, [roomId]);
 
   // =========================================
-  // VYTVORENIE MIESTNOSTI
+  // VYTVORENIE MIESTNOSTI (TEST 1) ALEBO SPUSTENIE TESTU 2
   // =========================================
 
   async function createRoom() {
@@ -385,6 +406,37 @@ function GroupOrganizer({ category, goBack }) {
         setError("Vyber typ testu.");
         return;
       }
+
+      if (categoryPlants.length === 0) {
+        setError("Vo vybraných kategóriách nie sú žiadne rastliny.");
+        return;
+      }
+
+      // =======================================
+      // ŠPECIÁLNY REŽIM PRE TEST 2 (ÚSTNY NA NOTEBOOKU)
+      // =======================================
+
+      if (testType === "2") {
+        const parsedNames = parseStudentNames(studentsText);
+        if (parsedNames.length === 0) {
+          setError("Zadaj aspoň jedného žiaka do zoznamu.");
+          return;
+        }
+
+        const perStudent = Number(questionsPerStudent);
+        if (!perStudent || perStudent < 1) {
+          setError("Zadaj platný počet otázok na jedného žiaka (min. 1).");
+          return;
+        }
+
+        setOralStudentsList(parsedNames);
+        setOralTest2Active(true);
+        return;
+      }
+
+      // =======================================
+      // ŠTANDARDNÁ MIESTNOSŤ CEZ SUPABASE (TEST 1)
+      // =======================================
 
       if (!allPlants && !testLimit) {
         setError("Vyber počet rastlín.");
@@ -797,7 +849,22 @@ function GroupOrganizer({ category, goBack }) {
     topPlayer ? getPlayerScoreText(topPlayer) : null;
 
   // =========================================
-  // ORGANIZÁTOR – ČAKÁREŇ / TEST
+  // AKTÍVNY ÚSTNY TEST 2 NA NOTEBOOKU
+  // =========================================
+
+  if (oralTest2Active) {
+    return (
+      <GroupOralTest2
+        selectedCategories={selectedCategories}
+        questionsPerStudent={Number(questionsPerStudent)}
+        studentNames={oralStudentsList}
+        goBack={() => setOralTest2Active(false)}
+      />
+    );
+  }
+
+  // =========================================
+  // ORGANIZÁTOR – ČAKÁREŇ / TEST 1
   // =========================================
 
   if (roomCode) {
@@ -1213,6 +1280,8 @@ function GroupOrganizer({ category, goBack }) {
   // VYTVORENIE TESTU
   // =========================================
 
+  const parsedStudentCount = parseStudentNames(studentsText).length;
+
   return (
     <div className="app">
       <h1>👑 Organizátor testu</h1>
@@ -1312,6 +1381,161 @@ function GroupOrganizer({ category, goBack }) {
       </div>
 
       {/* ===================================
+          VÝBER TYPU TESTU
+          =================================== */}
+
+      <h3>Vyber test:</h3>
+
+      <div className="test-list">
+        <button
+          onClick={() => setTestType("1")}
+          style={{
+            border: testType === "1" ? "2px solid #2e7d32" : "1px solid #ccc",
+            background: testType === "1" ? "#e8f5e9" : "#fff"
+          }}
+        >
+          🌿 Test 1
+        </button>
+
+        <button
+          onClick={() => setTestType("2")}
+          style={{
+            border: testType === "2" ? "2px solid #2e7d32" : "1px solid #ccc",
+            background: testType === "2" ? "#e8f5e9" : "#fff"
+          }}
+        >
+          🌱 Test 2
+        </button>
+
+        <button
+          onClick={() => setTestType("3")}
+          style={{
+            border: testType === "3" ? "2px solid #2e7d32" : "1px solid #ccc",
+            background: testType === "3" ? "#e8f5e9" : "#fff"
+          }}
+        >
+          🌳 Test 3
+        </button>
+
+        <button
+          onClick={() => setTestType("4")}
+          style={{
+            border: testType === "4" ? "2px solid #2e7d32" : "1px solid #ccc",
+            background: testType === "4" ? "#e8f5e9" : "#fff"
+          }}
+        >
+          🪴 Test 4
+        </button>
+      </div>
+
+      {testType && (
+        <p>
+          Vybraný test: <strong>Test {testType}</strong>
+        </p>
+      )}
+
+      {/* ===================================
+          NASTAVENIA PODĽA TYPU TESTU
+          =================================== */}
+
+      {testType === "2" ? (
+        <div
+          style={{
+            margin: "15px auto",
+            padding: "14px 16px",
+            maxWidth: "460px",
+            border: "1px solid #4caf50",
+            borderRadius: "10px",
+            background: "#fff",
+            textAlign: "left"
+          }}
+        >
+          <p style={{ margin: "0 0 6px", fontWeight: "bold" }}>
+            Koľko otázok dostane každý žiak?
+          </p>
+          <input
+            type="number"
+            min="1"
+            max="50"
+            value={questionsPerStudent}
+            onChange={(e) => setQuestionsPerStudent(e.target.value)}
+            style={{
+              fontSize: "16px",
+              padding: "8px",
+              width: "120px",
+              marginBottom: "14px"
+            }}
+          />
+
+          <p style={{ margin: "0 0 6px", fontWeight: "bold" }}>
+            Zoznam žiakov (každé meno na nový riadok alebo oddelené čiarkou):
+          </p>
+          <textarea
+            rows={6}
+            placeholder={"Napr.\nJakub\nLucia\nMatej\nKlára"}
+            value={studentsText}
+            onChange={(e) => setStudentsText(e.target.value)}
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              fontSize: "16px",
+              padding: "10px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
+              fontFamily: "Arial, sans-serif"
+            }}
+          />
+          <p style={{ margin: "6px 0 0", fontSize: "14px", color: "#444" }}>
+            Zadaných žiakov: <strong>{parsedStudentCount}</strong>
+            {parsedStudentCount > 0 && Number(questionsPerStudent) > 0 && (
+              <>
+                {" "}
+                &nbsp;|&nbsp; Spolu otázok:{" "}
+                <strong>{parsedStudentCount * Number(questionsPerStudent)}</strong>
+              </>
+            )}
+          </p>
+        </div>
+      ) : (
+        <>
+          <p>Koľko rastlín bude v teste?</p>
+
+          <input
+            type="number"
+            min="1"
+            max={Math.max(1, categoryPlants.length)}
+            value={testLimit}
+            disabled={allPlants}
+            onChange={(e) => {
+              setTestLimit(e.target.value);
+              setAllPlants(false);
+            }}
+          />
+
+          <div style={{ margin: "15px 0" }}>
+            <label>
+              <input
+                type="checkbox"
+                checked={allPlants}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setAllPlants(checked);
+
+                  if (checked) {
+                    setTestLimit(categoryPlants.length);
+                  } else {
+                    setTestLimit("");
+                  }
+                }}
+              />
+              {" "}
+              Všetky rastliny
+            </label>
+          </div>
+        </>
+      )}
+
+      {/* ===================================
           HESLO ORGANIZÁTORA
           =================================== */}
 
@@ -1342,67 +1566,6 @@ function GroupOrganizer({ category, goBack }) {
         Heslo sa overí cez Supabase.
       </p>
 
-      <p>Koľko rastlín bude v teste?</p>
-
-      <input
-        type="number"
-        min="1"
-        max={Math.max(1, categoryPlants.length)}
-        value={testLimit}
-        disabled={allPlants}
-        onChange={(e) => {
-          setTestLimit(e.target.value);
-          setAllPlants(false);
-        }}
-      />
-
-      <div style={{ margin: "15px 0" }}>
-        <label>
-          <input
-            type="checkbox"
-            checked={allPlants}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setAllPlants(checked);
-
-              if (checked) {
-                setTestLimit(categoryPlants.length);
-              } else {
-                setTestLimit("");
-              }
-            }}
-          />
-          {" "}
-          Všetky rastliny
-        </label>
-      </div>
-
-      <h3>Vyber test:</h3>
-
-      <div className="test-list">
-        <button onClick={() => setTestType("1")}>
-          🌿 Test 1
-        </button>
-
-        <button onClick={() => setTestType("2")}>
-          🌱 Test 2
-        </button>
-
-        <button onClick={() => setTestType("3")}>
-          🌳 Test 3
-        </button>
-
-        <button onClick={() => setTestType("4")}>
-          🪴 Test 4
-        </button>
-      </div>
-
-      {testType && (
-        <p>
-          Vybraný test: <strong>Test {testType}</strong>
-        </p>
-      )}
-
       {error && (
         <p
           style={{
@@ -1421,8 +1584,10 @@ function GroupOrganizer({ category, goBack }) {
         disabled={loading}
       >
         {loading
-          ? "⏳ Vytváram test..."
-          : "🚀 Vytvoriť spoločný test"}
+          ? "⏳ Overujem..."
+          : testType === "2"
+            ? "🚀 Spustiť Test 2"
+            : "🚀 Vytvoriť spoločný test"}
       </button>
 
       <br />
