@@ -791,6 +791,11 @@ function GroupOrganizer({ category, goBack }) {
     return 0;
   });
 
+  const topPlayer =
+    sortedPlayers.length > 0 ? sortedPlayers[0] : null;
+  const topPlayerScore =
+    topPlayer ? getPlayerScoreText(topPlayer) : null;
+
   // =========================================
   // ORGANIZÁTOR – ČAKÁREŇ / TEST
   // =========================================
@@ -1080,6 +1085,30 @@ function GroupOrganizer({ category, goBack }) {
               }}
             >
               <hr />
+
+              {topPlayer && (
+                <div
+                  style={{
+                    margin: "10px 0 12px",
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    background: "#fff8e1",
+                    border: "2px solid #fbc02d",
+                    textAlign: "center",
+                    fontSize: "20px",
+                    fontWeight: "bold",
+                    color: "#333",
+                    lineHeight: 1.35
+                  }}
+                >
+                  ⭐ Najväčšia hviezda skupiny je:{" "}
+                  <span style={{ color: "#d84315", fontSize: "23px" }}>
+                    {topPlayerScore && topPlayerScore.answeredCount > 0
+                      ? formatPlayerName(topPlayer.name)
+                      : "zatiaľ nikto"}
+                  </span>
+                </div>
+              )}
 
               <div
                 style={{
