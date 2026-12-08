@@ -34,6 +34,7 @@ function SharedTest({ category, goBack }) {
   const [localFinished, setLocalFinished] = useState(false);
 
   const nextQuestionTimerRef = useRef(null);
+  const preparedQuestionRef = useRef(null);
 
   // =========================================
   // KATEGÓRIE
@@ -77,39 +78,57 @@ function SharedTest({ category, goBack }) {
   };
 
   // =========================================
+  // POMOCNÁ FUNKCIA PRE QUESTION_DATA
+  // =========================================
+
+  function getParsedQuestions(roomObj) {
+    if (!roomObj?.question_data) {
+      return [];
+    }
+
+    if (Array.isArray(roomObj.question_data)) {
+      return roomObj.question_data;
+    }
+
+    if (typeof roomObj.question_data === "string") {
+      try {
+        const parsed = JSON.parse(roomObj.question_data);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  }
+
+  // =========================================
   // AKTUÁLNA RASTLINA
   // =========================================
 
   function getCurrentPlant() {
+    const questions = getParsedQuestions(room);
 
-    if (!room?.question_data) {
+    if (questions.length === 0) {
       return null;
     }
 
-    const currentQuestion =
-      Number(localQuestion || 0);
+    const currentQuestion = Number(localQuestion || 0);
 
     if (currentQuestion < 1) {
       return null;
     }
 
-    const questions =
-      Array.isArray(room.question_data)
-        ? room.question_data
-        : [];
+    const question = questions[currentQuestion - 1];
+    const targetId = question?.plantId || question?.correctPlantId;
 
-    const question =
-      questions[currentQuestion - 1];
-
-    if (!question?.plantId) {
+    if (!targetId) {
       return null;
     }
 
     return (
       plants.find(
-        (plant) =>
-          String(plant.id) ===
-          String(question.plantId)
+        (plant) => String(plant.id) === String(targetId)
       ) || null
     );
   }
@@ -119,29 +138,37 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   function createOptions(correctPlant) {
-
     if (!correctPlant) {
       setOptions([]);
       return;
     }
 
-    const roomCategoryKeys =
-      parseCategories(room?.category);
+    const roomCategoryKeys = parseCategories(room?.category);
 
-    const categoryPlants =
-      plants.filter(
+    // Berieme iba rastliny, ktoré majú aspoň jeden obrázok
+    let categoryPlants = plants.filter(
+      (plant) =>
+        roomCategoryKeys.includes(plant.category) &&
+        Array.isArray(plant.images) &&
+        plant.images.length > 0
+    );
+
+    // Záložný pool, ak by v kategórii bolo menej ako 4 rastliny s obrázkami
+    if (categoryPlants.length < 4) {
+      const extraPlants = plants.filter(
         (plant) =>
-          roomCategoryKeys.includes(
-            plant.category
-          )
+          !categoryPlants.some((cp) => String(cp.id) === String(plant.id)) &&
+          Array.isArray(plant.images) &&
+          plant.images.length > 0
       );
+      categoryPlants = [...categoryPlants, ...extraPlants];
+    }
 
-    const result =
-      pickSmartOptions(
-        correctPlant,
-        categoryPlants,
-        4
-      );
+    const result = pickSmartOptions(
+      correctPlant,
+      categoryPlants,
+      4
+    );
 
     setOptions(result);
   }
@@ -151,7 +178,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   async function joinRoom() {
-
     const trimmedName = name.trim().slice(0, 8);
 
     if (!trimmedName) {
@@ -174,7 +200,6 @@ function SharedTest({ category, goBack }) {
     setLoading(true);
 
     try {
-
       const {
         data: roomData,
         error: roomError
@@ -192,27 +217,17 @@ function SharedTest({ category, goBack }) {
       }
 
       if (!roomData) {
-        setMessage(
-          "Miestnosť s týmto kódom neexistuje."
-        );
-
+        setMessage("Miestnosť s týmto kódom neexistuje.");
         return;
       }
 
       if (roomData.status === "finished") {
-        setMessage(
-          "Tento test už bol ukončený."
-        );
-
+        setMessage("Tento test už bol ukončený.");
         return;
       }
 
       if (Number(roomData.test_type) !== 1) {
-
-        setMessage(
-          "Spoločný Test 2, 3 a 4 zatiaľ nie sú upravené."
-        );
-
+        setMessage("Spoločný Test 2, 3 a 4 zatiaľ nie sú upravené.");
         return;
       }
 
@@ -262,16 +277,14 @@ function SharedTest({ category, goBack }) {
         playerData = insertedPlayer;
       }
 
-      const totalQuestions =
-        Number(roomData.total_questions || 1);
-      const answeredCount =
-        Math.max(0, Number(playerData.current_answer || 0));
-      const resumeQuestion =
-        Math.min(totalQuestions, answeredCount + 1);
+      const totalQuestions = Number(roomData.total_questions || 1);
+      const answeredCount = Math.max(0, Number(playerData.current_answer || 0));
+      const resumeQuestion = Math.min(totalQuestions, answeredCount + 1);
       const alreadyDone =
         Boolean(playerData.finished) ||
         answeredCount >= totalQuestions;
 
+      preparedQuestionRef.current = null;
       setRoom(roomData);
       setPlayer(playerData);
       setLocalQuestion(resumeQuestion);
@@ -288,21 +301,13 @@ function SharedTest({ category, goBack }) {
       setMode("player");
 
     } catch (err) {
-
-      console.error(
-        "Chyba pri pripájaní hráča:",
-        err
-      );
-
+      console.error("Chyba pri pripájaní hráča:", err);
       setMessage(
         "Nepodarilo sa pripojiť k testu. " +
         (err?.message || "")
       );
-
     } finally {
-
       setLoading(false);
-
     }
   }
 
@@ -311,7 +316,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     if (!room?.id) {
       return;
     }
@@ -319,7 +323,6 @@ function SharedTest({ category, goBack }) {
     const roomId = room.id;
 
     const checkRoom = async () => {
-
       const {
         data,
         error
@@ -330,60 +333,52 @@ function SharedTest({ category, goBack }) {
         .maybeSingle();
 
       if (error) {
-
-        console.error(
-          "PLAYER ROOM CHECK CHYBA:",
-          error
-        );
-
+        console.error("PLAYER ROOM CHECK CHYBA:", error);
         return;
       }
 
       if (data) {
-        setRoom(data);
+        setRoom((prev) => {
+          // Zachováme question_data, ak by náhodou v čiastočnej odpovedi chýbalo
+          if (!data.question_data && prev?.question_data) {
+            return { ...data, question_data: prev.question_data };
+          }
+          return data;
+        });
       }
     };
 
     checkRoom();
 
-    const interval =
-      setInterval(
-        checkRoom,
-        1000
-      );
+    const interval = setInterval(checkRoom, 1000);
 
-    const channel =
-      supabase
-        .channel(
-          `shared-test-player-room-${roomId}`
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "shared_test_rooms",
-            filter:
-              `id=eq.${roomId}`
-          },
-          (payload) => {
-
-            setRoom(payload.new);
-
+    const channel = supabase
+      .channel(`shared-test-player-room-${roomId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "shared_test_rooms",
+          filter: `id=eq.${roomId}`
+        },
+        (payload) => {
+          if (payload.new) {
+            setRoom((prev) => {
+              if (!payload.new.question_data && prev?.question_data) {
+                return { ...payload.new, question_data: prev.question_data };
+              }
+              return payload.new;
+            });
           }
-        )
-        .subscribe();
+        }
+      )
+      .subscribe();
 
     return () => {
-
       clearInterval(interval);
-
-      supabase.removeChannel(
-        channel
-      );
-
+      supabase.removeChannel(channel);
     };
-
   }, [room?.id]);
 
   // =========================================
@@ -391,41 +386,31 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     if (!player?.id) {
       return;
     }
 
-    const channel =
-      supabase
-        .channel(
-          `shared-test-player-${player.id}`
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "shared_test_players",
-            filter:
-              `id=eq.${player.id}`
-          },
-          (payload) => {
-
+    const channel = supabase
+      .channel(`shared-test-player-${player.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "shared_test_players",
+          filter: `id=eq.${player.id}`
+        },
+        (payload) => {
+          if (payload.new) {
             setPlayer(payload.new);
-
           }
-        )
-        .subscribe();
+        }
+      )
+      .subscribe();
 
     return () => {
-
-      supabase.removeChannel(
-        channel
-      );
-
+      supabase.removeChannel(channel);
     };
-
   }, [player?.id]);
 
   // =========================================
@@ -433,7 +418,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     if (
       !room ||
       room.status !== "running" ||
@@ -443,28 +427,36 @@ function SharedTest({ category, goBack }) {
       return;
     }
 
-    const currentPlant =
-      getCurrentPlant();
+    const currentPlant = getCurrentPlant();
 
     if (!currentPlant) {
       return;
     }
 
+    const questionKey = `${room.id}-${localQuestion}-${currentPlant.id}`;
+
+    // Ak už máme túto otázku pripravenú a options nie sú prázdne, neprepíšeme ich
+    if (
+      preparedQuestionRef.current === questionKey &&
+      options.length > 0
+    ) {
+      return;
+    }
+
+    preparedQuestionRef.current = questionKey;
     setAnswerResult(null);
     setPhotoIndex(0);
     createOptions(currentPlant);
 
     if (!testStartTime) {
-
-      setTestStartTime(
-        Date.now()
-      );
-
+      setTestStartTime(Date.now());
     }
-
   }, [
-    localQuestion,
+    room?.id,
     room?.status,
+    room?.question_data,
+    room?.category,
+    localQuestion,
     localFinished
   ]);
 
@@ -473,7 +465,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     const isDone =
       room?.status === "finished" ||
       localFinished;
@@ -491,13 +482,10 @@ function SharedTest({ category, goBack }) {
       setTestTime(
         Math.max(
           0,
-          Math.floor(
-            (Date.now() - testStartTime) / 1000
-          )
+          Math.floor((Date.now() - testStartTime) / 1000)
         )
       );
     }
-
   }, [
     room?.status,
     localFinished,
@@ -518,7 +506,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     if (
       !room ||
       room.status !== "running" ||
@@ -529,18 +516,11 @@ function SharedTest({ category, goBack }) {
       return;
     }
 
-    const interval =
-      setInterval(() => {
+    const interval = setInterval(() => {
+      setPhotoIndex((prev) => prev + 1);
+    }, 2000);
 
-        setPhotoIndex(
-          (prev) => prev + 1
-        );
-
-      }, 2000);
-
-    return () =>
-      clearInterval(interval);
-
+    return () => clearInterval(interval);
   }, [
     room?.status,
     localQuestion,
@@ -553,7 +533,6 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   async function checkAnswer(selectedPlant) {
-
     if (
       answerResult ||
       !player ||
@@ -564,26 +543,20 @@ function SharedTest({ category, goBack }) {
       return;
     }
 
-    const correctPlant =
-      getCurrentPlant();
+    const correctPlant = getCurrentPlant();
 
     if (!correctPlant) {
       return;
     }
 
     const correct =
-      String(selectedPlant.id) ===
-      String(correctPlant.id);
+      String(selectedPlant.id) === String(correctPlant.id);
 
-    const totalQuestions =
-      Number(room.total_questions || 0);
-    const currentQ =
-      Number(localQuestion || 1);
-    const isLast =
-      currentQ >= totalQuestions;
+    const totalQuestions = Number(room.total_questions || 0);
+    const currentQ = Number(localQuestion || 1);
+    const isLast = currentQ >= totalQuestions;
     const newScore =
-      Number(player.score || 0) +
-      (correct ? 1 : 0);
+      Number(player.score || 0) + (correct ? 1 : 0);
 
     setAnswerResult({
       correct,
@@ -595,23 +568,20 @@ function SharedTest({ category, goBack }) {
       clearTimeout(nextQuestionTimerRef.current);
     }
 
-    nextQuestionTimerRef.current =
-      setTimeout(() => {
-        nextQuestionTimerRef.current = null;
+    nextQuestionTimerRef.current = setTimeout(() => {
+      nextQuestionTimerRef.current = null;
 
-        if (isLast) {
-          setLocalFinished(true);
-        } else {
-          setLocalQuestion(
-            (prev) => prev + 1
-          );
-          setAnswerResult(null);
-          setPhotoIndex(0);
-        }
-      }, 3000);
+      if (isLast) {
+        setLocalFinished(true);
+      } else {
+        preparedQuestionRef.current = null;
+        setLocalQuestion((prev) => prev + 1);
+        setAnswerResult(null);
+        setPhotoIndex(0);
+      }
+    }, 3000);
 
     try {
-
       const {
         data,
         error
@@ -632,14 +602,8 @@ function SharedTest({ category, goBack }) {
       }
 
       setPlayer(data);
-
     } catch (err) {
-
-      console.error(
-        "Chyba pri ukladaní odpovede:",
-        err
-      );
-
+      console.error("Chyba pri ukladaní odpovede:", err);
     }
   }
 
@@ -648,12 +612,12 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   async function leaveRoom() {
-
     if (nextQuestionTimerRef.current) {
       clearTimeout(nextQuestionTimerRef.current);
       nextQuestionTimerRef.current = null;
     }
 
+    preparedQuestionRef.current = null;
     setRoom(null);
     setPlayer(null);
     setMode(null);
@@ -665,7 +629,6 @@ function SharedTest({ category, goBack }) {
     setTestTime(0);
     setLocalQuestion(1);
     setLocalFinished(false);
-
   }
 
   // =========================================
@@ -673,13 +636,9 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   if (!mode) {
-
     return (
       <div className="app">
-
-        <h1>
-          👥 Spoločný test
-        </h1>
+        <h1>👥 Spoločný test</h1>
 
         <p>
           Vyber, či vytváraš test alebo
@@ -695,11 +654,8 @@ function SharedTest({ category, goBack }) {
             marginTop: "30px"
           }}
         >
-
           <button
-            onClick={() =>
-              setMode("organizer")
-            }
+            onClick={() => setMode("organizer")}
             style={{
               width: "300px",
               fontSize: "18px",
@@ -710,9 +666,7 @@ function SharedTest({ category, goBack }) {
           </button>
 
           <button
-            onClick={() =>
-              setMode("playerForm")
-            }
+            onClick={() => setMode("playerForm")}
             style={{
               width: "300px",
               fontSize: "18px",
@@ -721,7 +675,6 @@ function SharedTest({ category, goBack }) {
           >
             👤 Pripojiť sa k testu
           </button>
-
         </div>
 
         <br />
@@ -731,7 +684,6 @@ function SharedTest({ category, goBack }) {
             ⬅ Späť
           </button>
         )}
-
       </div>
     );
   }
@@ -741,16 +693,12 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   if (mode === "organizer") {
-
     return (
       <GroupOrganizer
         category={category}
-        goBack={() =>
-          setMode(null)
-        }
+        goBack={() => setMode(null)}
       />
     );
-
   }
 
   // =========================================
@@ -758,17 +706,11 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   if (mode === "playerForm") {
-
     return (
       <div className="app">
+        <h1>👤 Pripojiť sa k testu</h1>
 
-        <h1>
-          👤 Pripojiť sa k testu
-        </h1>
-
-        <p>
-          Tvoje meno (max. 8 písmen)
-        </p>
+        <p>Tvoje meno (max. 8 písmen)</p>
 
         <input
           type="text"
@@ -786,18 +728,14 @@ function SharedTest({ category, goBack }) {
           }}
         />
 
-        <p>
-          Kód testu
-        </p>
+        <p>Kód testu</p>
 
         <input
           type="text"
           placeholder="Napr. A7K4"
           value={roomCode}
           onChange={(e) =>
-            setRoomCode(
-              e.target.value.toUpperCase()
-            )
+            setRoomCode(e.target.value.toUpperCase())
           }
           style={{
             fontSize: "18px",
@@ -808,21 +746,13 @@ function SharedTest({ category, goBack }) {
           }}
         />
 
-        <div
-          style={{
-            marginTop: "20px"
-          }}
-        >
-
+        <div style={{ marginTop: "20px" }}>
           <button
             onClick={joinRoom}
             disabled={loading}
           >
-            {loading
-              ? "⏳ Pripájam..."
-              : "Pripojiť sa"}
+            {loading ? "⏳ Pripájam..." : "Pripojiť sa"}
           </button>
-
         </div>
 
         {message && (
@@ -838,14 +768,9 @@ function SharedTest({ category, goBack }) {
 
         <br />
 
-        <button
-          onClick={() =>
-            setMode(null)
-          }
-        >
+        <button onClick={() => setMode(null)}>
           ⬅ Späť
         </button>
-
       </div>
     );
   }
@@ -855,27 +780,17 @@ function SharedTest({ category, goBack }) {
   // =========================================
 
   if (mode === "player") {
+    const roomCategoryKeys = parseCategories(room?.category);
 
-    const roomCategoryKeys =
-      parseCategories(room?.category);
+    const categoriesLabel = roomCategoryKeys
+      .map((key) => {
+        const info = categories[key];
+        return info ? `${info.icon} ${info.name}` : key;
+      })
+      .join(", ");
 
-    const categoriesLabel =
-      roomCategoryKeys
-        .map((key) => {
-          const info = categories[key];
-          return info
-            ? `${info.icon} ${info.name}`
-            : key;
-        })
-        .join(", ");
-
-    const currentQuestion =
-      Number(localQuestion || 1);
-
-    const totalQuestions =
-      Number(
-        room?.total_questions || 0
-      );
+    const currentQuestion = Number(localQuestion || 1);
+    const totalQuestions = Number(room?.total_questions || 0);
 
     const testFinished =
       room?.status === "finished" ||
@@ -885,59 +800,38 @@ function SharedTest({ category, goBack }) {
       room?.status === "running" &&
       !testFinished;
 
-    const currentPlant =
-      getCurrentPlant();
+    const currentPlant = getCurrentPlant();
 
     // =======================================
     // ČAKÁREŇ
     // =======================================
 
-    if (
-      !testRunning &&
-      !testFinished
-    ) {
-
+    if (!testRunning && !testFinished) {
       return (
         <div className="app">
-
-          <h1>
-            👤 Hráč
-          </h1>
+          <h1>👤 Hráč</h1>
 
           <h2 style={{ fontSize: "1.15rem", lineHeight: 1.4 }}>
             {categoriesLabel}
           </h2>
 
           <p>
-            Meno:{" "}
-            <strong>
-              {player?.name}
-            </strong>
+            Meno: <strong>{player?.name}</strong>
           </p>
 
           <p>
-            Kód testu:{" "}
-            <strong>
-              {room?.room_code}
-            </strong>
+            Kód testu: <strong>{room?.room_code}</strong>
           </p>
 
           <hr />
 
-          <h2>
-            ⏳ Čakáme na organizátora...
-          </h2>
+          <h2>⏳ Čakáme na organizátora...</h2>
 
-          <p>
-            Organizátor zatiaľ test nespustil.
-          </p>
+          <p>Organizátor zatiaľ test nespustil.</p>
 
-          <button
-            onClick={leaveRoom}
-          >
+          <button onClick={leaveRoom}>
             ⬅ Opustiť test
           </button>
-
         </div>
       );
     }
@@ -946,26 +840,17 @@ function SharedTest({ category, goBack }) {
     // TEST 1 – AKTÍVNA OTÁZKA
     // =======================================
 
-    if (
-      testRunning &&
-      Number(room?.test_type) === 1
-    ) {
-
-      if (!currentPlant) {
-
+    if (testRunning && Number(room?.test_type) === 1) {
+      if (!currentPlant || options.length === 0) {
         return (
           <div className="app">
-            <h2>
-              ⏳ Načítavam otázku...
-            </h2>
+            <h2>⏳ Načítavam otázku a obrázky...</h2>
           </div>
         );
-
       }
 
       return (
         <div className="app">
-
           <button
             className="back-button"
             onClick={leaveRoom}
@@ -973,206 +858,129 @@ function SharedTest({ category, goBack }) {
             ⬅ Opustiť test
           </button>
 
-          <h1>
-            🌿 Poznaj rastlinu
-          </h1>
+          <h1>🌿 Poznaj rastlinu</h1>
 
           <div className="progress">
-
             <p>
-
-              Otázka{" "}
-              {currentQuestion} /{" "}
-              {totalQuestions}
-
+              Otázka {currentQuestion} / {totalQuestions}
               &nbsp;&nbsp;&nbsp;
-
-              ✅ Správne:{" "}
-              {player?.score ?? 0}
-
+              ✅ Správne: {player?.score ?? 0}
             </p>
-
           </div>
 
           <h2 key={`player-question-${currentQuestion}`}>
-
             Ktorá rastlina je{" "}
-
-            <i translate="no">
-              {currentPlant.latin}
-            </i>?
-
+            <i translate="no">{currentPlant.latin}</i>?
           </h2>
 
-          <p>
-            Vyber správny obrázok.
-          </p>
+          <p>Vyber správny obrázok.</p>
 
           {/* =================================
               FOTOGRAFIE
               ================================= */}
 
           <div className="images">
+            {options.map((option) => {
+              const photos = Array.isArray(option.images)
+                ? option.images
+                : [];
 
-            {options.map(
-              (option) => {
-
-                const photos =
-                  option.images || [];
-
-                if (
-                  photos.length === 0
-                ) {
-                  return null;
-                }
-
-                const currentPhoto =
-                  photos[
-                    photoIndex %
-                    photos.length
-                  ];
-
-                const isSelected =
-                  answerResult &&
-                  String(
-                    answerResult.selected.id
-                  ) ===
-                  String(option.id);
-
-                const isCorrectPlant =
-                  String(option.id) ===
-                  String(currentPlant.id);
-
-                return (
-
-                  <div
-                    className="quiz-image-wrapper"
-                    key={option.id}
-                  >
-
-                    <img
-                      src={`/plants/${currentPhoto}`}
-                      alt={option.name}
-
-                      className={
-                        answerResult
-                          ? isSelected
-                            ? answerResult.correct
-                              ? "correct-image"
-                              : "wrong-image"
-                            : isCorrectPlant
-                              ? "correct-image"
-                              : "disabled-image"
-                          : ""
-                      }
-
-                      onClick={() =>
-                        !answerResult &&
-                        checkAnswer(option)
-                      }
-
-                    />
-
-                  </div>
-
-                );
-
+              if (photos.length === 0) {
+                return null;
               }
-            )}
+
+              const currentPhoto =
+                photos[photoIndex % photos.length];
+
+              const isSelected =
+                answerResult &&
+                String(answerResult.selected.id) === String(option.id);
+
+              const isCorrectPlant =
+                String(option.id) === String(currentPlant.id);
+
+              return (
+                <div
+                  className="quiz-image-wrapper"
+                  key={`${currentQuestion}-${option.id}`}
+                >
+                  <img
+                    key={`${currentQuestion}-${option.id}-${currentPhoto}`}
+                    src={`/plants/${currentPhoto}`}
+                    alt={option.name}
+                    loading="eager"
+                    onError={(e) => {
+                      if (photos.length > 1 && e.currentTarget.dataset.fallback !== "1") {
+                        e.currentTarget.dataset.fallback = "1";
+                        e.currentTarget.src = `/plants/${photos[0]}`;
+                      }
+                    }}
+                    className={
+                      answerResult
+                        ? isSelected
+                          ? answerResult.correct
+                            ? "correct-image"
+                            : "wrong-image"
+                          : isCorrectPlant
+                            ? "correct-image"
+                            : "disabled-image"
+                        : ""
+                    }
+                    onClick={() =>
+                      !answerResult && checkAnswer(option)
+                    }
+                  />
+                </div>
+              );
+            })}
 
             {/* =================================
                 VÝSLEDOK ODPOVEDE
                 ================================= */}
 
             {answerResult && (
-
               <div
                 className={`answer-overlay ${
-                  answerResult.correct
-                    ? "correct"
-                    : "incorrect"
+                  answerResult.correct ? "correct" : "incorrect"
                 }`}
               >
-
                 <div className="answer-title">
-
-                  {answerResult.correct
-                    ? "SPRÁVNE!"
-                    : "NESPRÁVNE!"}
-
+                  {answerResult.correct ? "SPRÁVNE!" : "NESPRÁVNE!"}
                 </div>
 
                 <div className="answer-info">
-
-                  <div>
-                    Klikol si na:
-                  </div>
+                  <div>Klikol si na:</div>
 
                   <div className="answer-latin">
-
-                    <i translate="no">
-                      {
-                        answerResult
-                          .selected
-                          .latin
-                      }
-                    </i>
-
+                    <i translate="no">{answerResult.selected.latin}</i>
                   </div>
 
                   {!answerResult.correct && (
-                    <div
-                      style={{
-                        marginTop:
-                          "10px"
-                      }}
-                    >
-
+                    <div style={{ marginTop: "10px" }}>
                       Správne je:
-
-                      <div
-                        className="answer-latin"
-                      >
+                      <div className="answer-latin">
                         <i translate="no">
-                          {
-                            answerResult
-                              .correctPlant
-                              .latin
-                          }
+                          {answerResult.correctPlant.latin}
                         </i>
                       </div>
-
                     </div>
                   )}
-
                 </div>
 
-                <div
-                  style={{
-                    marginTop: "15px"
-                  }}
-                >
+                <div style={{ marginTop: "15px" }}>
                   {localQuestion >= totalQuestions
                     ? "⏳ Vyhodnocujem test o 3 sekundy..."
                     : "⏳ Ďalšia otázka o 3 sekundy..."}
                 </div>
-
               </div>
-
             )}
-
           </div>
 
-          <p
-            style={{
-              marginTop: "20px"
-            }}
-          >
+          <p style={{ marginTop: "20px" }}>
             {answerResult
               ? "Odpoveď bola odoslaná."
               : "Vyber jeden zo štyroch obrázkov."}
           </p>
-
         </div>
       );
     }
@@ -1182,55 +990,34 @@ function SharedTest({ category, goBack }) {
     // =======================================
 
     if (testFinished) {
-
       const percentage =
         totalQuestions > 0
           ? Math.round(
-              ((player?.score ?? 0) /
-                totalQuestions) *
-              100
+              ((player?.score ?? 0) / totalQuestions) * 100
             )
           : 0;
 
       let resultGif;
 
       if (percentage === 100) {
-
-        resultGif =
-          "/gifs/test100.gif";
-
+        resultGif = "/gifs/test100.gif";
       } else if (percentage >= 61) {
-
-        resultGif =
-          "/gifs/testdo99.gif";
-
+        resultGif = "/gifs/testdo99.gif";
       } else if (percentage >= 26) {
-
-        resultGif =
-          "/gifs/testdo60.gif";
-
+        resultGif = "/gifs/testdo60.gif";
       } else {
-
-        resultGif =
-          "/gifs/testdo25.gif";
-
+        resultGif = "/gifs/testdo25.gif";
       }
 
-      const minutes =
-        Math.floor(testTime / 60);
-
-      const seconds =
-        testTime % 60;
+      const minutes = Math.floor(testTime / 60);
+      const seconds = testTime % 60;
 
       const formattedTime =
         `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
       return (
         <div className="app">
-
-          <h1>
-            🏆 Vyhodnotenie
-          </h1>
+          <h1>🏆 Vyhodnotenie</h1>
 
           <img
             src={resultGif}
@@ -1246,8 +1033,7 @@ function SharedTest({ category, goBack }) {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns:
-                "repeat(3, 1fr)",
+              gridTemplateColumns: "repeat(3, 1fr)",
               maxWidth: "500px",
               width: "90%",
               margin: "20px auto",
@@ -1257,45 +1043,28 @@ function SharedTest({ category, goBack }) {
               background: "white"
             }}
           >
-
             <div
               style={{
                 padding: "10px 5px",
                 textAlign: "center",
-                borderRight:
-                  "1px solid #ccc"
+                borderRight: "1px solid #ccc"
               }}
             >
-
-              <div>
-                Otázky
-              </div>
-
+              <div>Otázky</div>
               <strong>
-                {player?.score ?? 0}
-                {" / "}
-                {totalQuestions}
+                {player?.score ?? 0} / {totalQuestions}
               </strong>
-
             </div>
 
             <div
               style={{
                 padding: "10px 5px",
                 textAlign: "center",
-                borderRight:
-                  "1px solid #ccc"
+                borderRight: "1px solid #ccc"
               }}
             >
-
-              <div>
-                Úspešnosť
-              </div>
-
-              <strong>
-                {percentage} %
-              </strong>
-
+              <div>Úspešnosť</div>
+              <strong>{percentage} %</strong>
             </div>
 
             <div
@@ -1304,25 +1073,14 @@ function SharedTest({ category, goBack }) {
                 textAlign: "center"
               }}
             >
-
-              <div>
-                Čas
-              </div>
-
-              <strong>
-                {formattedTime}
-              </strong>
-
+              <div>Čas</div>
+              <strong>{formattedTime}</strong>
             </div>
-
           </div>
 
-          <button
-            onClick={leaveRoom}
-          >
+          <button onClick={leaveRoom}>
             ⬅ Späť
           </button>
-
         </div>
       );
     }

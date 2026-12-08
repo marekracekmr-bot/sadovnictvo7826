@@ -100,7 +100,9 @@ function GroupOrganizer({ category, goBack }) {
 
   const categoryPlants = plants.filter(
     (plant) =>
-      activeCategoryKeys.includes(plant.category)
+      activeCategoryKeys.includes(plant.category) &&
+      Array.isArray(plant.images) &&
+      plant.images.length > 0
   );
 
   function formatCategoriesLabel(keys) {
@@ -121,8 +123,11 @@ function GroupOrganizer({ category, goBack }) {
       return;
     }
 
-    const nextCount = plants.filter((plant) =>
-      nextSelected.includes(plant.category)
+    const nextCount = plants.filter(
+      (plant) =>
+        nextSelected.includes(plant.category) &&
+        Array.isArray(plant.images) &&
+        plant.images.length > 0
     ).length;
 
     setTestLimit(nextCount > 0 ? String(nextCount) : "");
@@ -156,21 +161,13 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   function generateRoomCode() {
-
-    const characters =
-      "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "";
 
     for (let i = 0; i < 4; i++) {
-
       code += characters.charAt(
-        Math.floor(
-          Math.random() *
-          characters.length
-        )
+        Math.floor(Math.random() * characters.length)
       );
-
     }
 
     return code;
@@ -180,28 +177,17 @@ function GroupOrganizer({ category, goBack }) {
   // VYTVORENIE OTÁZOK
   // =========================================
 
-  function createQuestionData(
-    numberOfQuestions
-  ) {
-
-    const shuffled =
-      [...categoryPlants]
-        .sort(
-          () => Math.random() - 0.5
-        );
-
-    const selectedPlants =
-      shuffled.slice(
-        0,
-        numberOfQuestions
-      );
-
-    return selectedPlants.map(
-      (plant, index) => ({
-        question: index + 1,
-        plantId: plant.id
-      })
+  function createQuestionData(numberOfQuestions) {
+    const shuffled = [...categoryPlants].sort(
+      () => Math.random() - 0.5
     );
+
+    const selectedPlants = shuffled.slice(0, numberOfQuestions);
+
+    return selectedPlants.map((plant, index) => ({
+      question: index + 1,
+      plantId: plant.id
+    }));
   }
 
   // =========================================
@@ -209,36 +195,27 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   function getCurrentQuestionPlant() {
-
     if (!room?.question_data) {
       return null;
     }
 
-    const questionNumber =
-      Number(
-        room.current_question || 0
-      );
+    const questionNumber = Number(room.current_question || 0);
 
     if (questionNumber < 1) {
       return null;
     }
 
-    const questions =
-      Array.isArray(room.question_data)
-        ? room.question_data
-        : [];
+    const questions = Array.isArray(room.question_data)
+      ? room.question_data
+      : [];
 
-    const question =
-      questions[
-        questionNumber - 1
-      ];
+    const question = questions[questionNumber - 1];
 
     if (!question) {
       return null;
     }
 
-    const plantId =
-      question.plantId;
+    const plantId = question.plantId;
 
     if (!plantId) {
       return null;
@@ -246,9 +223,7 @@ function GroupOrganizer({ category, goBack }) {
 
     return (
       plants.find(
-        (plant) =>
-          String(plant.id) ===
-          String(plantId)
+        (plant) => String(plant.id) === String(plantId)
       ) || null
     );
   }
@@ -258,7 +233,6 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function loadRoom(id) {
-
     if (!id) {
       return;
     }
@@ -273,12 +247,7 @@ function GroupOrganizer({ category, goBack }) {
       .single();
 
     if (roomError) {
-
-      console.error(
-        "Chyba pri načítaní miestnosti:",
-        roomError
-      );
-
+      console.error("Chyba pri načítaní miestnosti:", roomError);
       return;
     }
 
@@ -290,7 +259,6 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function loadPlayers(id) {
-
     if (!id) {
       return;
     }
@@ -307,12 +275,7 @@ function GroupOrganizer({ category, goBack }) {
       });
 
     if (playersError) {
-
-      console.error(
-        "Chyba pri načítaní hráčov:",
-        playersError
-      );
-
+      console.error("Chyba pri načítaní hráčov:", playersError);
       return;
     }
 
@@ -324,7 +287,6 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   useEffect(() => {
-
     if (!roomId) {
       return;
     }
@@ -332,76 +294,55 @@ function GroupOrganizer({ category, goBack }) {
     loadRoom(roomId);
     loadPlayers(roomId);
 
-    const playersChannel =
-      supabase
-        .channel(
-          `shared-test-players-${roomId}`
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "shared_test_players",
-            filter:
-              `room_id=eq.${roomId}`
-          },
-          (payload) => {
-
-            if (payload.eventType === "UPDATE" && payload.new) {
-              setPlayers((prev) =>
-                prev.map((p) =>
-                  p.id === payload.new.id ? payload.new : p
-                )
-              );
-            } else {
-              loadPlayers(roomId);
-            }
-
+    const playersChannel = supabase
+      .channel(`shared-test-players-${roomId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "shared_test_players",
+          filter: `room_id=eq.${roomId}`
+        },
+        (payload) => {
+          if (payload.eventType === "UPDATE" && payload.new) {
+            setPlayers((prev) =>
+              prev.map((p) =>
+                p.id === payload.new.id ? payload.new : p
+              )
+            );
+          } else {
+            loadPlayers(roomId);
           }
-        )
-        .subscribe();
+        }
+      )
+      .subscribe();
 
-    const roomChannel =
-      supabase
-        .channel(
-          `shared-test-room-${roomId}`
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "shared_test_rooms",
-            filter:
-              `id=eq.${roomId}`
-          },
-          (payload) => {
-
-            setRoom(payload.new);
-
-          }
-        )
-        .subscribe();
+    const roomChannel = supabase
+      .channel(`shared-test-room-${roomId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "shared_test_rooms",
+          filter: `id=eq.${roomId}`
+        },
+        (payload) => {
+          setRoom(payload.new);
+        }
+      )
+      .subscribe();
 
     const fallbackInterval = setInterval(() => {
       loadPlayers(roomId);
     }, 1000);
 
     return () => {
-
       clearInterval(fallbackInterval);
-
-      supabase.removeChannel(
-        playersChannel
-      );
-
-      supabase.removeChannel(
-        roomChannel
-      );
-
+      supabase.removeChannel(playersChannel);
+      supabase.removeChannel(roomChannel);
     };
-
   }, [roomId]);
 
   // =========================================
@@ -409,111 +350,72 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function createRoom() {
-
     setError("");
 
     if (!organizerPassword.trim()) {
-
-      setError(
-        "Zadaj heslo organizátora."
-      );
-
+      setError("Zadaj heslo organizátora.");
       return;
     }
 
     setLoading(true);
 
     try {
-
       const {
         data: passwordCorrect,
         error: passwordError
-      } = await supabase.rpc(
-        "check_organizer_password",
-        {
-          input_password:
-            organizerPassword.trim()
-        }
-      );
+      } = await supabase.rpc("check_organizer_password", {
+        input_password: organizerPassword.trim()
+      });
 
       if (passwordError) {
         throw passwordError;
       }
 
       if (passwordCorrect !== true) {
-
-        setError(
-          "Nesprávne heslo organizátora."
-        );
-
+        setError("Nesprávne heslo organizátora.");
         return;
       }
 
       if (selectedCategories.length === 0) {
-
-        setError(
-          "Vyber aspoň jednu kategóriu."
-        );
-
+        setError("Vyber aspoň jednu kategóriu.");
         return;
       }
 
       if (!testType) {
-
-        setError(
-          "Vyber typ testu."
-        );
-
+        setError("Vyber typ testu.");
         return;
       }
 
-      if (
-        !allPlants &&
-        !testLimit
-      ) {
-
-        setError(
-          "Vyber počet rastlín."
-        );
-
+      if (!allPlants && !testLimit) {
+        setError("Vyber počet rastlín.");
         return;
       }
 
-      const numberOfQuestions =
-        allPlants
-          ? categoryPlants.length
-          : Number(testLimit);
+      const numberOfQuestions = allPlants
+        ? categoryPlants.length
+        : Number(testLimit);
 
       if (
         numberOfQuestions < 1 ||
-        numberOfQuestions >
-          categoryPlants.length
+        numberOfQuestions > categoryPlants.length
       ) {
-
         setError(
           `Počet musí byť od 1 do ${categoryPlants.length}.`
         );
-
         return;
       }
 
-      let code =
-        generateRoomCode();
-
+      let code = generateRoomCode();
       let codeExists = true;
 
       while (codeExists) {
-
         const {
           data,
           error: checkError
         } = await supabase
           .from("shared_test_rooms")
           .select("id")
-          .eq(
-            "room_code",
-            code
-          )
+          .eq("room_code", code)
           .maybeSingle();
 
         if (checkError) {
@@ -521,22 +423,13 @@ function GroupOrganizer({ category, goBack }) {
         }
 
         if (!data) {
-
           codeExists = false;
-
         } else {
-
-          code =
-            generateRoomCode();
-
+          code = generateRoomCode();
         }
-
       }
 
-      const questionData =
-        createQuestionData(
-          numberOfQuestions
-        );
+      const questionData = createQuestionData(numberOfQuestions);
 
       const {
         data,
@@ -545,26 +438,13 @@ function GroupOrganizer({ category, goBack }) {
         .from("shared_test_rooms")
         .insert([
           {
-            room_code:
-              code,
-
-            category:
-              selectedCategories.join(","),
-
-            test_type:
-              Number(testType),
-
-            total_questions:
-              numberOfQuestions,
-
-            current_question:
-              0,
-
-            status:
-              "waiting",
-
-            question_data:
-              questionData
+            room_code: code,
+            category: selectedCategories.join(","),
+            test_type: Number(testType),
+            total_questions: numberOfQuestions,
+            current_question: 0,
+            status: "waiting",
+            question_data: questionData
           }
         ])
         .select()
@@ -575,40 +455,21 @@ function GroupOrganizer({ category, goBack }) {
       }
 
       setWrongAnswers({});
+      processedAnswersRef.current = new Set();
 
-      processedAnswersRef.current =
-        new Set();
-
-      setRoomCode(
-        data.room_code
-      );
-
-      setRoomId(
-        data.id
-      );
-
+      setRoomCode(data.room_code);
+      setRoomId(data.id);
       setRoom(data);
-
       setPlayers([]);
-
     } catch (err) {
-
-      console.error(
-        "Chyba pri vytváraní miestnosti:",
-        err
-      );
-
+      console.error("Chyba pri vytváraní miestnosti:", err);
       setError(
         "Miestnosť sa nepodarilo vytvoriť. " +
         (err?.message || "")
       );
-
     } finally {
-
       setLoading(false);
-
     }
-
   }
 
   // =========================================
@@ -616,17 +477,12 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function startTest() {
-
     if (!roomId) {
       return;
     }
 
     if (players.length === 0) {
-
-      setError(
-        "Najprv sa musí pripojiť aspoň jeden hráč."
-      );
-
+      setError("Najprv sa musí pripojiť aspoň jeden hráč.");
       return;
     }
 
@@ -634,23 +490,15 @@ function GroupOrganizer({ category, goBack }) {
     setStarting(true);
 
     try {
-
       const {
         data,
         error: updateError
       } = await supabase
         .from("shared_test_rooms")
         .update({
-
-          status:
-            "running",
-
-          current_question:
-            1,
-
-          started_at:
-            new Date().toISOString()
-
+          status: "running",
+          current_question: 1,
+          started_at: new Date().toISOString()
         })
         .eq("id", roomId)
         .select()
@@ -661,30 +509,17 @@ function GroupOrganizer({ category, goBack }) {
       }
 
       setWrongAnswers({});
-
-      processedAnswersRef.current =
-        new Set();
-
+      processedAnswersRef.current = new Set();
       setRoom(data);
-
     } catch (err) {
-
-      console.error(
-        "Chyba pri spúšťaní testu:",
-        err
-      );
-
+      console.error("Chyba pri spúšťaní testu:", err);
       setError(
         "Test sa nepodarilo spustiť. " +
         (err?.message || "")
       );
-
     } finally {
-
       setStarting(false);
-
     }
-
   }
 
   // =========================================
@@ -692,78 +527,41 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function evaluateCurrentQuestion() {
+    const currentQuestion = Number(room?.current_question || 0);
 
-    const currentQuestion =
-      Number(
-        room?.current_question || 0
-      );
+    const questions = Array.isArray(room?.question_data)
+      ? room.question_data
+      : [];
 
-    const questions =
-      Array.isArray(
-        room?.question_data
-      )
-        ? room.question_data
-        : [];
+    const currentQuestionData = questions[currentQuestion - 1];
+    const correctPlantId = currentQuestionData?.plantId;
 
-    const currentQuestionData =
-      questions[
-        currentQuestion - 1
-      ];
-
-    const correctPlantId =
-      currentQuestionData?.plantId;
-
-    if (
-      currentQuestion < 1 ||
-      !correctPlantId
-    ) {
+    if (currentQuestion < 1 || !correctPlantId) {
       return;
     }
 
     for (const player of players) {
+      const answerKey = `${player.id}-${currentQuestion}`;
 
-      const answerKey =
-        `${player.id}-${currentQuestion}`;
-
-      if (
-        processedAnswersRef.current.has(
-          answerKey
-        )
-      ) {
+      if (processedAnswersRef.current.has(answerKey)) {
         continue;
       }
 
-      processedAnswersRef.current.add(
-        answerKey
-      );
+      processedAnswersRef.current.add(answerKey);
 
       if (!player.answered) {
-
-        setWrongAnswers(
-          (previous) => ({
-            ...previous,
-            [player.id]:
-              (previous[player.id] || 0) + 1
-          })
-        );
-
+        setWrongAnswers((previous) => ({
+          ...previous,
+          [player.id]: (previous[player.id] || 0) + 1
+        }));
         continue;
       }
 
       const isCorrect =
-        String(
-          player.current_answer
-        ) ===
-        String(
-          correctPlantId
-        );
+        String(player.current_answer) === String(correctPlantId);
 
       if (isCorrect) {
-
-        const newScore =
-          Number(
-            player.score || 0
-          ) + 1;
+        const newScore = Number(player.score || 0) + 1;
 
         const {
           data,
@@ -771,50 +569,27 @@ function GroupOrganizer({ category, goBack }) {
         } = await supabase
           .from("shared_test_players")
           .update({
-            score:
-              newScore
+            score: newScore
           })
-          .eq(
-            "id",
-            player.id
-          )
+          .eq("id", player.id)
           .select()
           .single();
 
         if (error) {
-
-          console.error(
-            "Chyba pri zvýšení skóre:",
-            error
-          );
-
+          console.error("Chyba pri zvýšení skóre:", error);
           continue;
         }
 
-        setPlayers(
-          (previous) =>
-            previous.map(
-              (p) =>
-                p.id === data.id
-                  ? data
-                  : p
-            )
+        setPlayers((previous) =>
+          previous.map((p) => (p.id === data.id ? data : p))
         );
-
       } else {
-
-        setWrongAnswers(
-          (previous) => ({
-            ...previous,
-            [player.id]:
-              (previous[player.id] || 0) + 1
-          })
-        );
-
+        setWrongAnswers((previous) => ({
+          ...previous,
+          [player.id]: (previous[player.id] || 0) + 1
+        }));
       }
-
     }
-
   }
 
   // =========================================
@@ -822,25 +597,14 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function nextQuestion() {
-
     if (!roomId || !room) {
       return;
     }
 
-    const currentQuestion =
-      Number(
-        room.current_question || 0
-      );
+    const currentQuestion = Number(room.current_question || 0);
+    const totalQuestions = Number(room.total_questions || 0);
 
-    const totalQuestions =
-      Number(
-        room.total_questions || 0
-      );
-
-    if (
-      currentQuestion < 1 ||
-      currentQuestion > totalQuestions
-    ) {
+    if (currentQuestion < 1 || currentQuestion > totalQuestions) {
       return;
     }
 
@@ -848,63 +612,36 @@ function GroupOrganizer({ category, goBack }) {
     setChangingQuestion(true);
 
     try {
-
       await evaluateCurrentQuestion();
 
-      if (
-        currentQuestion >=
-        totalQuestions
-      ) {
+      if (currentQuestion >= totalQuestions) {
         return;
       }
 
-      const {
-        error: resetError
-      } = await supabase
-        .from(
-          "shared_test_players"
-        )
+      const { error: resetError } = await supabase
+        .from("shared_test_players")
         .update({
-
-          current_answer:
-            null,
-
-          answered:
-            false,
-
-          finished:
-            false
-
+          current_answer: null,
+          answered: false,
+          finished: false
         })
-        .eq(
-          "room_id",
-          roomId
-        );
+        .eq("room_id", roomId);
 
       if (resetError) {
         throw resetError;
       }
 
-      const nextQuestionNumber =
-        currentQuestion + 1;
+      const nextQuestionNumber = currentQuestion + 1;
 
       const {
         data,
         error: updateError
       } = await supabase
-        .from(
-          "shared_test_rooms"
-        )
+        .from("shared_test_rooms")
         .update({
-
-          current_question:
-            nextQuestionNumber
-
+          current_question: nextQuestionNumber
         })
-        .eq(
-          "id",
-          roomId
-        )
+        .eq("id", roomId)
         .select()
         .single();
 
@@ -913,25 +650,15 @@ function GroupOrganizer({ category, goBack }) {
       }
 
       setRoom(data);
-
     } catch (err) {
-
-      console.error(
-        "Chyba pri prechode na ďalšiu otázku:",
-        err
-      );
-
+      console.error("Chyba pri prechode na ďalšiu otázku:", err);
       setError(
         "Nepodarilo sa prejsť na ďalšiu otázku. " +
         (err?.message || "")
       );
-
     } finally {
-
       setChangingQuestion(false);
-
     }
-
   }
 
   // =========================================
@@ -939,7 +666,6 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   async function finishTest() {
-
     if (!roomId || !room) {
       return;
     }
@@ -948,27 +674,16 @@ function GroupOrganizer({ category, goBack }) {
     setFinishing(true);
 
     try {
-
       const {
         data,
         error: updateError
       } = await supabase
-        .from(
-          "shared_test_rooms"
-        )
+        .from("shared_test_rooms")
         .update({
-
-          status:
-            "finished",
-
-          finished_at:
-            new Date().toISOString()
-
+          status: "finished",
+          finished_at: new Date().toISOString()
         })
-        .eq(
-          "id",
-          roomId
-        )
+        .eq("id", roomId)
         .select()
         .single();
 
@@ -977,91 +692,56 @@ function GroupOrganizer({ category, goBack }) {
       }
 
       setRoom(data);
-
     } catch (err) {
-
-      console.error(
-        "Chyba pri ukončení testu:",
-        err
-      );
-
+      console.error("Chyba pri ukončení testu:", err);
       setError(
         "Test sa nepodarilo ukončiť. " +
         (err?.message || "")
       );
-
     } finally {
-
       setFinishing(false);
-
     }
-
   }
 
   // =========================================
   // STAV TESTU
   // =========================================
 
-  const currentQuestion =
-    Number(
-      room?.current_question || 0
-    );
+  const currentQuestion = Number(room?.current_question || 0);
+  const totalQuestions = Number(room?.total_questions || 0);
+  const currentQuestionPlant = getCurrentQuestionPlant();
 
-  const totalQuestions =
-    Number(
-      room?.total_questions || 0
-    );
+  const answeredPlayers = players.filter(
+    (player) =>
+      player.answered || Number(player.current_answer || 0) > 0
+  ).length;
 
-  const currentQuestionPlant =
-    getCurrentQuestionPlant();
+  const finishedPlayers = players.filter(
+    (player) =>
+      Boolean(player.finished) ||
+      (totalQuestions > 0 &&
+        Number(player.current_answer || 0) >= totalQuestions)
+  ).length;
 
-  const answeredPlayers =
-    players.filter(
-      (player) =>
-        player.answered || Number(player.current_answer || 0) > 0
-    ).length;
-
-  const finishedPlayers =
-    players.filter(
-      (player) =>
-        Boolean(player.finished) ||
-        (totalQuestions > 0 && Number(player.current_answer || 0) >= totalQuestions)
-    ).length;
-
-  const testRunning =
-    room?.status === "running";
-
-  const testFinished =
-    room?.status === "finished";
+  const testRunning = room?.status === "running";
+  const testFinished = room?.status === "finished";
 
   // =========================================
   // OKAMŽITÝ PREPOČET SKÓRE, PERCENTA A MENA
   // =========================================
 
-  function getPlayerScoreText(
-    player
-  ) {
+  function getPlayerScoreText(player) {
+    const total = totalQuestions;
 
-    const total =
-      totalQuestions;
+    const answeredCount = Math.min(
+      total,
+      Math.max(0, Number(player.current_answer || 0))
+    );
 
-    const answeredCount =
-      Math.min(
-        total,
-        Math.max(
-          0,
-          Number(player.current_answer || 0)
-        )
-      );
-
-    const correct =
-      Math.min(
-        answeredCount,
-        Math.max(
-          0,
-          Number(player.score || 0)
-        )
-      );
+    const correct = Math.min(
+      answeredCount,
+      Math.max(0, Number(player.score || 0))
+    );
 
     const wrong = Math.max(0, answeredCount - correct);
 
@@ -1082,21 +762,33 @@ function GroupOrganizer({ category, goBack }) {
       percentage,
       isDone
     };
-
   }
 
   function formatPlayerName(name) {
     return String(name || "").trim().slice(0, 8);
   }
 
-  // Zoraď hráčov okamžite podľa aktuálne prepočítaného počtu správnych odpovedí
+  // Zoradenie hráčov od najlepšieho podľa percentuálnej úspešnosti
   const sortedPlayers = [...players].sort((a, b) => {
     const scoreA = getPlayerScoreText(a);
     const scoreB = getPlayerScoreText(b);
+
+    // 1. Primárne podľa percent (od najvyššieho po najnižšie)
+    if (scoreB.percentage !== scoreA.percentage) {
+      return scoreB.percentage - scoreA.percentage;
+    }
+
+    // 2. Pri rovnakom percente uprednostníme viac správnych odpovedí
     if (scoreB.correct !== scoreA.correct) {
       return scoreB.correct - scoreA.correct;
     }
-    return scoreB.percentage - scoreA.percentage;
+
+    // 3. Pri rovnakej zhode menej chýb
+    if (scoreA.wrong !== scoreB.wrong) {
+      return scoreA.wrong - scoreB.wrong;
+    }
+
+    return 0;
   });
 
   // =========================================
@@ -1104,13 +796,9 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   if (roomCode) {
-
     return (
       <div className="app">
-
-        <h1>
-          👑 Organizátor testu
-        </h1>
+        <h1>👑 Organizátor testu</h1>
 
         <h2 style={{ fontSize: "1.15rem", lineHeight: 1.4 }}>
           {formatCategoriesLabel(activeCategoryKeys)}
@@ -1126,7 +814,6 @@ function GroupOrganizer({ category, goBack }) {
             background: "#fff"
           }}
         >
-
           <p style={{ margin: "4px 0" }}>
             Kód spoločného testu:
           </p>
@@ -1157,7 +844,6 @@ function GroupOrganizer({ category, goBack }) {
 
           {testRunning && (
             <>
-
               <hr />
 
               <h2 style={{ margin: "8px 0" }}>
@@ -1168,10 +854,8 @@ function GroupOrganizer({ category, goBack }) {
                 style={{
                   margin: "10px 0",
                   padding: "10px 12px",
-                  border:
-                    "2px solid #4caf50",
-                  borderRadius:
-                    "10px",
+                  border: "2px solid #4caf50",
+                  borderRadius: "10px",
                   fontSize: "15px",
                   display: "flex",
                   flexDirection: "column",
@@ -1180,48 +864,31 @@ function GroupOrganizer({ category, goBack }) {
               >
                 <div>
                   Odpovedalo:{" "}
-                  <strong>
-                    {answeredPlayers}
-                  </strong>{" "}
+                  <strong>{answeredPlayers}</strong>{" "}
                   z{" "}
-                  <strong>
-                    {players.length}
-                  </strong>
+                  <strong>{players.length}</strong>
                 </div>
                 <div>
                   Dokončilo test:{" "}
-                  <strong>
-                    {finishedPlayers}
-                  </strong>{" "}
+                  <strong>{finishedPlayers}</strong>{" "}
                   z{" "}
-                  <strong>
-                    {players.length}
-                  </strong>
+                  <strong>{players.length}</strong>
                 </div>
               </div>
 
               <button
-                onClick={
-                  finishTest
-                }
-                disabled={
-                  finishing
-                }
+                onClick={finishTest}
+                disabled={finishing}
                 style={{
-                  fontSize:
-                    "16px",
-                  padding:
-                    "10px 20px",
+                  fontSize: "16px",
+                  padding: "10px 20px",
                   marginTop: "6px"
                 }}
               >
-
                 {finishing
                   ? "⏳ Ukončujem..."
                   : "🏁 Ukončiť test"}
-
               </button>
-
             </>
           )}
 
@@ -1231,16 +898,11 @@ function GroupOrganizer({ category, goBack }) {
 
           {testFinished && (
             <>
-
               <hr />
 
-              <h2>
-                🏁 Test je ukončený
-              </h2>
+              <h2>🏁 Test je ukončený</h2>
 
-              <h3>
-                👥 Výsledky hráčov
-              </h3>
+              <h3>👥 Výsledky hráčov</h3>
 
               <div
                 style={{
@@ -1250,23 +912,90 @@ function GroupOrganizer({ category, goBack }) {
                   gap: "4px"
                 }}
               >
+                {sortedPlayers.map((player, index) => {
+                  const score = getPlayerScoreText(player);
 
-                {sortedPlayers.map(
-                  (
-                    player,
-                    index
-                  ) => {
+                  return (
+                    <div
+                      key={player.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "6px 10px",
+                        border: "1px solid #ccc",
+                        borderRadius: "6px",
+                        background: "#f5f5f5",
+                        fontSize: "15px"
+                      }}
+                    >
+                      <strong>
+                        {index + 1}. {formatPlayerName(player.name)}
+                      </strong>
 
-                    const score =
-                      getPlayerScoreText(
-                        player
-                      );
+                      <span>
+                        <span
+                          style={{
+                            color: "green",
+                            fontWeight: "bold"
+                          }}
+                        >
+                          {score.correct}
+                        </span>
+                        {" / "}
+                        <span
+                          style={{
+                            color: "red",
+                            fontWeight: "bold"
+                          }}
+                        >
+                          {score.wrong}
+                        </span>
+                        {" / "}
+                        <strong>{score.total}</strong>
+                        {" "}
+                        <span style={{ color: "#333", fontWeight: "bold" }}>
+                          ({score.percentage} %)
+                        </span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {/* =================================
+              ČAKÁREŇ
+              ================================= */}
+
+          {!testRunning && !testFinished && (
+            <>
+              <hr />
+
+              <h3 style={{ margin: "8px 0" }}>
+                👥 Pripojení hráči: {players.length}
+              </h3>
+
+              {players.length === 0 ? (
+                <div>
+                  <p>⏳ Zatiaľ sa nepripojil žiadny hráč.</p>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    marginTop: "10px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px"
+                  }}
+                >
+                  {sortedPlayers.map((player, index) => {
+                    const score = getPlayerScoreText(player);
 
                     return (
                       <div
-                        key={
-                          player.id
-                        }
+                        key={player.id}
                         style={{
                           display: "flex",
                           justifyContent: "space-between",
@@ -1278,10 +1007,8 @@ function GroupOrganizer({ category, goBack }) {
                           fontSize: "15px"
                         }}
                       >
-
                         <strong>
-                          {index + 1}.{" "}
-                          {formatPlayerName(player.name)}
+                          {index + 1}. {formatPlayerName(player.name)}
                         </strong>
 
                         <span>
@@ -1303,171 +1030,43 @@ function GroupOrganizer({ category, goBack }) {
                             {score.wrong}
                           </span>
                           {" / "}
-                          <strong>
-                            {score.total}
-                          </strong>
+                          <strong>{score.total}</strong>
                           {" "}
                           <span style={{ color: "#333", fontWeight: "bold" }}>
                             ({score.percentage} %)
                           </span>
                         </span>
-
                       </div>
                     );
+                  })}
+                </div>
+              )}
 
-                  }
-                )}
-
-              </div>
-
-            </>
-          )}
-
-          {/* =================================
-              ČAKÁREŇ
-              ================================= */}
-
-          {!testRunning &&
-            !testFinished && (
-              <>
-
-                <hr />
-
-                <h3 style={{ margin: "8px 0" }}>
-                  👥 Pripojení hráči:{" "}
-                  {players.length}
-                </h3>
-
-                {players.length === 0 ? (
-
-                  <div>
-                    <p>
-                      ⏳ Zatiaľ sa nepripojil žiadny hráč.
-                    </p>
-                  </div>
-
-                ) : (
-
-                  <div
-                    style={{
-                      marginTop: "10px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px"
-                    }}
-                  >
-
-                    {sortedPlayers.map(
-                      (
-                        player,
-                        index
-                      ) => {
-
-                        const score =
-                          getPlayerScoreText(
-                            player
-                          );
-
-                        return (
-                          <div
-                            key={
-                              player.id
-                            }
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              padding: "6px 10px",
-                              border: "1px solid #ccc",
-                              borderRadius: "6px",
-                              background: "#f5f5f5",
-                              fontSize: "15px"
-                            }}
-                          >
-
-                            <strong>
-                              {index + 1}.{" "}
-                              {formatPlayerName(player.name)}
-                            </strong>
-
-                            <span>
-                              <span
-                                style={{
-                                  color: "green",
-                                  fontWeight: "bold"
-                                }}
-                              >
-                                {score.correct}
-                              </span>
-                              {" / "}
-                              <span
-                                style={{
-                                  color: "red",
-                                  fontWeight: "bold"
-                                }}
-                              >
-                                {score.wrong}
-                              </span>
-                              {" / "}
-                              <strong>
-                                {score.total}
-                              </strong>
-                              {" "}
-                              <span style={{ color: "#333", fontWeight: "bold" }}>
-                                ({score.percentage} %)
-                              </span>
-                            </span>
-
-                          </div>
-                        );
-
-                      }
-                    )}
-
-                  </div>
-
-                )}
-
-                {error && (
-                  <p
-                    style={{
-                      color:
-                        "red",
-                      fontWeight:
-                        "bold"
-                    }}
-                  >
-                    {error}
-                  </p>
-                )}
-
-                <br />
-
-                <button
-                  onClick={
-                    startTest
-                  }
-                  disabled={
-                    starting ||
-                    players.length ===
-                      0
-                  }
+              {error && (
+                <p
                   style={{
-                    fontSize:
-                      "18px",
-                    padding:
-                      "12px 24px"
+                    color: "red",
+                    fontWeight: "bold"
                   }}
                 >
+                  {error}
+                </p>
+              )}
 
-                  {starting
-                    ? "⏳ Spúšťam test..."
-                    : "🚀 Spustiť test"}
+              <br />
 
-                </button>
-
-              </>
-            )}
+              <button
+                onClick={startTest}
+                disabled={starting || players.length === 0}
+                style={{
+                  fontSize: "18px",
+                  padding: "12px 24px"
+                }}
+              >
+                {starting ? "⏳ Spúšťam test..." : "🚀 Spustiť test"}
+              </button>
+            </>
+          )}
 
           {/* =================================
               HRÁČI POČAS TESTU (HUSTÝ ZOZNAM)
@@ -1480,7 +1079,6 @@ function GroupOrganizer({ category, goBack }) {
                 textAlign: "left"
               }}
             >
-
               <hr />
 
               <div
@@ -1490,129 +1088,96 @@ function GroupOrganizer({ category, goBack }) {
                   gap: "4px"
                 }}
               >
+                {sortedPlayers.map((player, index) => {
+                  const score = getPlayerScoreText(player);
 
-                {sortedPlayers.map(
-                  (
-                    player,
-                    index
-                  ) => {
+                  return (
+                    <div
+                      key={player.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "5px 10px",
+                        border: score.isDone
+                          ? "1px solid #66bb6a"
+                          : score.answeredCount > 0
+                            ? "1px solid #90caf9"
+                            : "1px solid #ccc",
+                        borderRadius: "6px",
+                        background: score.isDone
+                          ? "#c8e6c9"
+                          : score.answeredCount > 0
+                            ? "#e3f2fd"
+                            : "#f5f5f5",
+                        fontSize: "15px",
+                        lineHeight: "1.2"
+                      }}
+                    >
+                      <strong>
+                        {index + 1}. {formatPlayerName(player.name)}
+                      </strong>
 
-                    const score =
-                      getPlayerScoreText(
-                        player
-                      );
-
-                    return (
-                      <div
-                        key={
-                          player.id
-                        }
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: "5px 10px",
-                          border: score.isDone
-                            ? "1px solid #66bb6a"
-                            : score.answeredCount > 0
-                              ? "1px solid #90caf9"
-                              : "1px solid #ccc",
-                          borderRadius: "6px",
-                          background: score.isDone
-                            ? "#c8e6c9"
-                            : score.answeredCount > 0
-                              ? "#e3f2fd"
-                              : "#f5f5f5",
-                          fontSize: "15px",
-                          lineHeight: "1.2"
-                        }}
-                      >
-
-                        <strong>
-                          {index + 1}.{" "}
-                          {formatPlayerName(player.name)}
-                        </strong>
-
-                        <span>
-                          <span
-                            style={{
-                              color: "#555",
-                              marginRight: "8px",
-                              fontSize: "13px"
-                            }}
-                          >
-                            {score.isDone
-                              ? "✅ Hotovo"
-                              : `${score.answeredCount}/${score.total}`}
-                          </span>
-                          <span
-                            style={{
-                              color: "#1b5e20",
-                              fontWeight: "bold"
-                            }}
-                          >
-                            {score.correct}
-                          </span>
-                          {" / "}
-                          <span
-                            style={{
-                              color: "#b71c1c",
-                              fontWeight: "bold"
-                            }}
-                          >
-                            {score.wrong}
-                          </span>
-                          {" / "}
-                          <strong>
-                            {score.total}
-                          </strong>
-                          {" "}
-                          <span style={{ color: "#222", fontWeight: "bold" }}>
-                            ({score.percentage} %)
-                          </span>
+                      <span>
+                        <span
+                          style={{
+                            color: "#555",
+                            marginRight: "8px",
+                            fontSize: "13px"
+                          }}
+                        >
+                          {score.isDone
+                            ? "✅ Hotovo"
+                            : `${score.answeredCount}/${score.total}`}
                         </span>
-
-                      </div>
-                    );
-
-                  }
-                )}
-
+                        <span
+                          style={{
+                            color: "#1b5e20",
+                            fontWeight: "bold"
+                          }}
+                        >
+                          {score.correct}
+                        </span>
+                        {" / "}
+                        <span
+                          style={{
+                            color: "#b71c1c",
+                            fontWeight: "bold"
+                          }}
+                        >
+                          {score.wrong}
+                        </span>
+                        {" / "}
+                        <strong>{score.total}</strong>
+                        {" "}
+                        <span style={{ color: "#222", fontWeight: "bold" }}>
+                          ({score.percentage} %)
+                        </span>
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-
             </div>
           )}
 
-          {error &&
-            (
-              testRunning ||
-              testFinished
-            ) && (
-              <p
-                style={{
-                  color:
-                    "red",
-                  fontWeight:
-                    "bold"
-                }}
-              >
-                {error}
-              </p>
-            )}
-
+          {error && (testRunning || testFinished) && (
+            <p
+              style={{
+                color: "red",
+                fontWeight: "bold"
+              }}
+            >
+              {error}
+            </p>
+          )}
         </div>
 
-        <button
-          onClick={
-            goBack
-          }
-        >
+        <button onClick={goBack}>
           ⬅ Späť
         </button>
-
       </div>
     );
-
   }
 
   // =========================================
@@ -1620,16 +1185,10 @@ function GroupOrganizer({ category, goBack }) {
   // =========================================
 
   return (
-
     <div className="app">
+      <h1>👑 Organizátor testu</h1>
 
-      <h1>
-        👑 Organizátor testu
-      </h1>
-
-      <p>
-        Nastav spoločný test:
-      </p>
+      <p>Nastav spoločný test:</p>
 
       {/* ===================================
           VÝBER KATEGÓRIÍ
@@ -1728,21 +1287,13 @@ function GroupOrganizer({ category, goBack }) {
           =================================== */}
 
       <p>
-        <strong>
-          Heslo organizátora:
-        </strong>
+        <strong>Heslo organizátora:</strong>
       </p>
 
       <input
         type="password"
-        value={
-          organizerPassword
-        }
-        onChange={(e) =>
-          setOrganizerPassword(
-            e.target.value
-          )
-        }
+        value={organizerPassword}
+        onChange={(e) => setOrganizerPassword(e.target.value)}
         placeholder="Zadaj heslo"
         autoComplete="off"
         style={{
@@ -1762,138 +1313,72 @@ function GroupOrganizer({ category, goBack }) {
         Heslo sa overí cez Supabase.
       </p>
 
-      <p>
-        Koľko rastlín bude v teste?
-      </p>
+      <p>Koľko rastlín bude v teste?</p>
 
       <input
         type="number"
         min="1"
-        max={
-          Math.max(1, categoryPlants.length)
-        }
-        value={
-          testLimit
-        }
-        disabled={
-          allPlants
-        }
+        max={Math.max(1, categoryPlants.length)}
+        value={testLimit}
+        disabled={allPlants}
         onChange={(e) => {
-
-          setTestLimit(
-            e.target.value
-          );
-
-          setAllPlants(
-            false
-          );
-
+          setTestLimit(e.target.value);
+          setAllPlants(false);
         }}
       />
 
-      <div
-        style={{
-          margin:
-            "15px 0"
-        }}
-      >
-
+      <div style={{ margin: "15px 0" }}>
         <label>
-
           <input
             type="checkbox"
-            checked={
-              allPlants
-            }
+            checked={allPlants}
             onChange={(e) => {
-
-              const checked =
-                e.target.checked;
-
-              setAllPlants(
-                checked
-              );
+              const checked = e.target.checked;
+              setAllPlants(checked);
 
               if (checked) {
-
-                setTestLimit(
-                  categoryPlants.length
-                );
-
+                setTestLimit(categoryPlants.length);
               } else {
-
-                setTestLimit(
-                  ""
-                );
-
+                setTestLimit("");
               }
-
             }}
           />
-
           {" "}
           Všetky rastliny
-
         </label>
-
       </div>
 
-      <h3>
-        Vyber test:
-      </h3>
+      <h3>Vyber test:</h3>
 
       <div className="test-list">
-
-        <button
-          onClick={() =>
-            setTestType("1")
-          }
-        >
+        <button onClick={() => setTestType("1")}>
           🌿 Test 1
         </button>
 
-        <button
-          onClick={() =>
-            setTestType("2")
-          }
-        >
+        <button onClick={() => setTestType("2")}>
           🌱 Test 2
         </button>
 
-        <button
-          onClick={() =>
-            setTestType("3")
-          }
-        >
+        <button onClick={() => setTestType("3")}>
           🌳 Test 3
         </button>
 
-        <button
-          onClick={() =>
-            setTestType("4")
-          }
-        >
+        <button onClick={() => setTestType("4")}>
           🪴 Test 4
         </button>
-
       </div>
 
       {testType && (
         <p>
-          Vybraný test:{" "}
-          <strong>
-            Test {testType}
-          </strong>
+          Vybraný test: <strong>Test {testType}</strong>
         </p>
       )}
 
       {error && (
         <p
           style={{
-            color:
-              "red",
-            fontWeight:
-              "bold"
+            color: "red",
+            fontWeight: "bold"
           }}
         >
           {error}
@@ -1903,12 +1388,8 @@ function GroupOrganizer({ category, goBack }) {
       <br />
 
       <button
-        onClick={
-          createRoom
-        }
-        disabled={
-          loading
-        }
+        onClick={createRoom}
+        disabled={loading}
       >
         {loading
           ? "⏳ Vytváram test..."
@@ -1918,18 +1399,11 @@ function GroupOrganizer({ category, goBack }) {
       <br />
       <br />
 
-      <button
-        onClick={
-          goBack
-        }
-      >
+      <button onClick={goBack}>
         ⬅ Späť
       </button>
-
     </div>
-
   );
-
 }
 
 export default GroupOrganizer;
