@@ -175,6 +175,20 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "cotoneaster-horizontalis",
+    name: "Skalník rozprestretý",
+    latin: "Cotoneaster horizontalis",
+    family: "Ružovité (Rosaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cotoneaster-horizontalis1.jpg",
+      "opadave_kry/cotoneaster-horizontalis2.jpg",
+      "opadave_kry/cotoneaster-horizontalis3.jpg",
+      "opadave_kry/cotoneaster-horizontalis4.jpg",
+    ]
+  },
+
 ];
 
 export default opadaveKry;
