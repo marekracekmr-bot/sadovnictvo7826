@@ -189,6 +189,20 @@ const opadaveKry = [
     ]
   },
 
+  {
+    id: "cotoneaster-multiflorus",
+    name: "Skalník mnohokvetý",
+    latin: "Cotoneaster multiflorus",
+    family: "Ružovité (Rosaceae)",
+    category: "opadave_kry",
+    images: [
+      "opadave_kry/cotoneaster-multiflorus1.jpg",
+      "opadave_kry/cotoneaster-multiflorus2.jpg",
+      "opadave_kry/cotoneaster-multiflorus3.jpg",
+      "opadave_kry/cotoneaster-multiflorus4.jpg",
+    ]
+  },
+
 ];
 
 export default opadaveKry;
