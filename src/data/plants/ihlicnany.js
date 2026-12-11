@@ -155,6 +155,20 @@ const ihlicnany = [
 },
 
 {
+  id: "chamaecyparis-pisifera-filifera-aurea",
+  name: "Cypruštek hrachonosný 'Filifera Aurea'",
+  latin: "Chamaecyparis pisifera 'Filifera Aurea'",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-pisifera-filifera-aurea1.jpg",
+    "ihlicnany/chamaecyparis-pisifera-filifera-aurea2.jpg",
+    "ihlicnany/chamaecyparis-pisifera-filifera-aurea3.jpg",
+    "ihlicnany/chamaecyparis-pisifera-filifera-aurea4.jpg",
+  ]
+},
+
+{
   id: "picea-abies",
   name: "Smrek obyčajný",
   latin: "Picea abies",
