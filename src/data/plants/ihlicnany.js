@@ -126,6 +126,35 @@ const ihlicnany = [
 },
 
 {
+  id: "chamaecyparis-nootkatensis",
+  name: "Cypruštek nutkanský",
+  latin: "Chamaecyparis nootkatensis",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-nootkatensis1.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis2.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis3.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis4.jpg",
+  ]
+},
+
+{
+  id: "chamaecyparis-nootkatensis-pendula",
+  name: "Cypruštek nutkanský 'Pendula'",
+  latin: "Chamaecyparis nootkatensis 'Pendula'",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-nootkatensis-pendula1.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis-pendula2.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis-pendula3.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis-pendula4.jpg",
+    "ihlicnany/chamaecyparis-nootkatensis-pendula5.jpg",
+  ]
+},
+
+{
   id: "picea-abies",
   name: "Smrek obyčajný",
   latin: "Picea abies",
