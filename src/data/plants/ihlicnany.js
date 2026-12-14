@@ -169,6 +169,19 @@ const ihlicnany = [
 },
 
 {
+  id: "chamaecyparis-pisifera-baby-blue",
+  name: "Cypruštek hrachonosný 'Baby Blue'",
+  latin: "Chamaecyparis pisifera 'Baby Blue'",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/chamaecyparis-pisifera-baby-blue1.jpg",
+    "ihlicnany/chamaecyparis-pisifera-baby-blue2.jpg",
+    "ihlicnany/chamaecyparis-pisifera-baby-blue3.jpg",
+  ]
+},
+
+{
   id: "picea-abies",
   name: "Smrek obyčajný",
   latin: "Picea abies",
