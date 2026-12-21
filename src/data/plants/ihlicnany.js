@@ -98,18 +98,20 @@ const ihlicnany = [
 },
 
 {
-  id: "chamaecyparis-lawsoniana",
-  name: "Cypruštek Lawsonov",
-  latin: "Chamaecyparis lawsoniana",
+  id: "chamaecyparis-lawsoniana-alumii",
+  name: "Cypruštek Lawsonov 'Alumii'",
+  latin: "Chamaecyparis lawsoniana 'Alumii'",
   family: "Cyprusovité (Cupressaceae)",
   category: "ihlicnany",
   images: [
-    "ihlicnany/chamaecyparis-lawsoniana1.jpg",
-    "ihlicnany/chamaecyparis-lawsoniana2.jpg",
-    "ihlicnany/chamaecyparis-lawsoniana3.jpg",
-    "ihlicnany/chamaecyparis-lawsoniana4.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-alumii1.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-alumii2.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-alumii3.jpg",
+    "ihlicnany/chamaecyparis-lawsoniana-alumii4.jpg",
   ]
 },
+
+
 
 {
   id: "chamaecyparis-lawsoniana-ellwoodii",
@@ -180,6 +182,21 @@ const ihlicnany = [
     "ihlicnany/chamaecyparis-pisifera-baby-blue3.jpg",
   ]
 },
+
+{
+  id: "cupressocyparis-leylandii",
+  name: "Cypruštek Leylandov",
+  latin: "× Cupressocyparis leylandii",
+  family: "Cyprusovité (Cupressaceae)",
+  category: "ihlicnany",
+  images: [
+    "ihlicnany/cupressocyparis-leylandii1.jpg",
+    "ihlicnany/cupressocyparis-leylandii2.jpg",
+    "ihlicnany/cupressocyparis-leylandii3.jpg",
+    "ihlicnany/cupressocyparis-leylandii4.jpg",
+  ]
+},
+
 
 {
   id: "picea-abies",
