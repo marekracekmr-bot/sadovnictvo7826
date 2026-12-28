@@ -63,6 +63,11 @@ function App() {
       name: "Črepníkové kvety okrasné listom",
       value: "crep_kvet_okrasne_listom",
       icon: "🪴"
+    },
+    {
+      name: "Črepníkové kvety okrasné kvetom",
+      value: "crep_kvet_okrasne_kvetom",
+      icon: "🌸"
     }
   ];
 

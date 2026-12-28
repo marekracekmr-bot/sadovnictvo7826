@@ -90,6 +90,11 @@ function GroupOrganizer({ category, goBack }) {
       value: "crep_kvet_okrasne_listom",
       name: "Črepníkové kvety okrasné listom",
       icon: "🪴"
+    },
+    {
+      value: "crep_kvet_okrasne_kvetom",
+      name: "Črepníkové kvety okrasné kvetom",
+      icon: "🌸"
     }
   ];
 

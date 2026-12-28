@@ -74,6 +74,11 @@ function SharedTest({ category, goBack }) {
     crep_kvet_okrasne_listom: {
       name: "Črepníkové kvety okrasné listom",
       icon: "🪴"
+    },
+
+    crep_kvet_okrasne_kvetom: {
+      name: "Črepníkové kvety okrasné kvetom",
+      icon: "🌸"
     }
   };
 

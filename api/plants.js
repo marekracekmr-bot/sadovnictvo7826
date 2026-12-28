@@ -5,6 +5,7 @@ import ihlicnany from "../src/data/plants/ihlicnany.js";
 import opadaveStromy from "../src/data/plants/opadave_stromy.js";
 import opadaveKry from "../src/data/plants/opadave_kry.js";
 import crepKvetOkrasneListom from "../src/data/plants/crep_kvet_okrasne_listom.js";
+import crepKvetOkrasneKvetom from "../src/data/plants/crep_kvet_okrasne_kvetom.js";
 
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -16,7 +17,8 @@ export default function handler(req, res) {
     ...ihlicnany,
     ...opadaveStromy,
     ...opadaveKry,
-    ...crepKvetOkrasneListom
+    ...crepKvetOkrasneListom,
+    ...crepKvetOkrasneKvetom
   ];
 
   res.status(200).json({ plants: allPlants });

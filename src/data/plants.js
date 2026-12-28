@@ -5,6 +5,7 @@ import opadaveKry from "./plants/opadave_kry";
 import popinaveRastliny from "./plants/popinave_rastliny";
 import buriny from "./plants/buriny";
 import crepKvetOkrasneListom from "./plants/crep_kvet_okrasne_listom";
+import crepKvetOkrasneKvetom from "./plants/crep_kvet_okrasne_kvetom";
 
 const plants = [
   ...ihlicnany,
@@ -14,6 +15,7 @@ const plants = [
   ...popinaveRastliny,
   ...buriny,
   ...crepKvetOkrasneListom,
+  ...crepKvetOkrasneKvetom,
 ];
 
 export default plants;
