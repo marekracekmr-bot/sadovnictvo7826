@@ -68,6 +68,21 @@ function App() {
       name: "Črepníkové kvety okrasné kvetom",
       value: "crep_kvet_okrasne_kvetom",
       icon: "🌸"
+    },
+    {
+      name: "Trvalky",
+      value: "trvalky",
+      icon: "🌼"
+    },
+    {
+      name: "Letničky",
+      value: "letnicky",
+      icon: "🌻"
+    },
+    {
+      name: "Cibuľoviny a hľuznaté rastliny",
+      value: "cibuloviny",
+      icon: "🌷"
     }
   ];
 
@@ -84,6 +99,42 @@ function App() {
   function getSelectedCategory() {
     return categories.find(
       (item) => item.value === category
+    );
+  }
+
+  // =========================================
+  // KATEGÓRIA BEZ RASTLÍN
+  // =========================================
+
+  if (
+    category &&
+    (mode || testMenu) &&
+    getCategoryPlants().length === 0
+  ) {
+    const selectedCategory = getSelectedCategory();
+
+    return (
+      <div className="app">
+        <h1>
+          {selectedCategory?.icon}{" "}
+          {selectedCategory?.name}
+        </h1>
+
+        <h2>🚧 Na tejto kategórii sa ešte pracuje</h2>
+
+        <p>
+          Rastliny sem postupne pribudnú.
+        </p>
+
+        <button
+          onClick={() => {
+            setMode(null);
+            setTestMenu(false);
+          }}
+        >
+          ⬅ Späť
+        </button>
+      </div>
     );
   }
 

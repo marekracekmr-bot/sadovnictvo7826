@@ -6,6 +6,9 @@ import opadaveStromy from "../src/data/plants/opadave_stromy.js";
 import opadaveKry from "../src/data/plants/opadave_kry.js";
 import crepKvetOkrasneListom from "../src/data/plants/crep_kvet_okrasne_listom.js";
 import crepKvetOkrasneKvetom from "../src/data/plants/crep_kvet_okrasne_kvetom.js";
+import trvalky from "../src/data/plants/trvalky.js";
+import letnicky from "../src/data/plants/letnicky.js";
+import cibuloviny from "../src/data/plants/cibuloviny.js";
 
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -18,7 +21,10 @@ export default function handler(req, res) {
     ...opadaveStromy,
     ...opadaveKry,
     ...crepKvetOkrasneListom,
-    ...crepKvetOkrasneKvetom
+    ...crepKvetOkrasneKvetom,
+    ...trvalky,
+    ...letnicky,
+    ...cibuloviny
   ];
 
   res.status(200).json({ plants: allPlants });

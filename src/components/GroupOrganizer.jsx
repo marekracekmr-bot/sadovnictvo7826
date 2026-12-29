@@ -95,6 +95,21 @@ function GroupOrganizer({ category, goBack }) {
       value: "crep_kvet_okrasne_kvetom",
       name: "Črepníkové kvety okrasné kvetom",
       icon: "🌸"
+    },
+    {
+      value: "trvalky",
+      name: "Trvalky",
+      icon: "🌼"
+    },
+    {
+      value: "letnicky",
+      name: "Letničky",
+      icon: "🌻"
+    },
+    {
+      value: "cibuloviny",
+      name: "Cibuľoviny a hľuznaté rastliny",
+      icon: "🌷"
     }
   ];
 
@@ -413,7 +428,7 @@ function GroupOrganizer({ category, goBack }) {
       }
 
       if (categoryPlants.length === 0) {
-        setError("Vo vybraných kategóriách nie sú žiadne rastliny.");
+        setError("Na vybraných kategóriách sa ešte pracuje, zatiaľ v nich nie sú rastliny.");
         return;
       }
 

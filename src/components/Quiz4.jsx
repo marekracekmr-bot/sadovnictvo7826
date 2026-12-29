@@ -33,6 +33,21 @@ function Quiz4({ category, testLimit, goBack }) {
       name: "Buriny",
       value: "buriny",
       icon: "🌾"
+    },
+    {
+      name: "Trvalky",
+      value: "trvalky",
+      icon: "🌼"
+    },
+    {
+      name: "Letničky",
+      value: "letnicky",
+      icon: "🌻"
+    },
+    {
+      name: "Cibuľoviny a hľuznaté rastliny",
+      value: "cibuloviny",
+      icon: "🌷"
     }
   ];
 

@@ -79,6 +79,21 @@ function SharedTest({ category, goBack }) {
     crep_kvet_okrasne_kvetom: {
       name: "Črepníkové kvety okrasné kvetom",
       icon: "🌸"
+    },
+
+    trvalky: {
+      name: "Trvalky",
+      icon: "🌼"
+    },
+
+    letnicky: {
+      name: "Letničky",
+      icon: "🌻"
+    },
+
+    cibuloviny: {
+      name: "Cibuľoviny a hľuznaté rastliny",
+      icon: "🌷"
     }
   };
 
