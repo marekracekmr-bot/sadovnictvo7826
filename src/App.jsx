@@ -80,6 +80,11 @@ function App() {
       icon: "🌻"
     },
     {
+      name: "Dvojročky",
+      value: "dvojrocky",
+      icon: "🏵️"
+    },
+    {
       name: "Cibuľoviny a hľuznaté rastliny",
       value: "cibuloviny",
       icon: "🌷"

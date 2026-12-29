@@ -91,6 +91,11 @@ function SharedTest({ category, goBack }) {
       icon: "🌻"
     },
 
+    dvojrocky: {
+      name: "Dvojročky",
+      icon: "🏵️"
+    },
+
     cibuloviny: {
       name: "Cibuľoviny a hľuznaté rastliny",
       icon: "🌷"

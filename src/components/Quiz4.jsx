@@ -45,6 +45,11 @@ function Quiz4({ category, testLimit, goBack }) {
       icon: "🌻"
     },
     {
+      name: "Dvojročky",
+      value: "dvojrocky",
+      icon: "🏵️"
+    },
+    {
       name: "Cibuľoviny a hľuznaté rastliny",
       value: "cibuloviny",
       icon: "🌷"

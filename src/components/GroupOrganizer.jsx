@@ -107,6 +107,11 @@ function GroupOrganizer({ category, goBack }) {
       icon: "🌻"
     },
     {
+      value: "dvojrocky",
+      name: "Dvojročky",
+      icon: "🏵️"
+    },
+    {
       value: "cibuloviny",
       name: "Cibuľoviny a hľuznaté rastliny",
       icon: "🌷"

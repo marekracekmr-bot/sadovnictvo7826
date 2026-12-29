@@ -8,6 +8,7 @@ import crepKvetOkrasneListom from "../src/data/plants/crep_kvet_okrasne_listom.j
 import crepKvetOkrasneKvetom from "../src/data/plants/crep_kvet_okrasne_kvetom.js";
 import trvalky from "../src/data/plants/trvalky.js";
 import letnicky from "../src/data/plants/letnicky.js";
+import dvojrocky from "../src/data/plants/dvojrocky.js";
 import cibuloviny from "../src/data/plants/cibuloviny.js";
 
 export default function handler(req, res) {
@@ -24,6 +25,7 @@ export default function handler(req, res) {
     ...crepKvetOkrasneKvetom,
     ...trvalky,
     ...letnicky,
+    ...dvojrocky,
     ...cibuloviny
   ];
 

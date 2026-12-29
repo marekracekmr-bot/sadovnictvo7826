@@ -8,6 +8,7 @@ import crepKvetOkrasneListom from "./plants/crep_kvet_okrasne_listom";
 import crepKvetOkrasneKvetom from "./plants/crep_kvet_okrasne_kvetom";
 import trvalky from "./plants/trvalky";
 import letnicky from "./plants/letnicky";
+import dvojrocky from "./plants/dvojrocky";
 import cibuloviny from "./plants/cibuloviny";
 
 const plants = [
@@ -21,6 +22,7 @@ const plants = [
   ...crepKvetOkrasneKvetom,
   ...trvalky,
   ...letnicky,
+  ...dvojrocky,
   ...cibuloviny,
 ];
 
