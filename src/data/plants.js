@@ -6,11 +6,13 @@ import popinaveRastliny from "./plants/popinave_rastliny";
 import buriny from "./plants/buriny";
 import crepKvetOkrasneListom from "./plants/crep_kvet_okrasne_listom";
 import crepKvetOkrasneKvetom from "./plants/crep_kvet_okrasne_kvetom";
+import kaktusy from "./plants/kaktusy";
 import trvalky from "./plants/trvalky";
 import letnicky from "./plants/letnicky";
 import dvojrocky from "./plants/dvojrocky";
 import cibuloviny from "./plants/cibuloviny";
 import bylinky from "./plants/bylinky";
+import travyPaprade from "./plants/travy_paprade";
 
 const plants = [
   ...ihlicnany,
@@ -21,11 +23,13 @@ const plants = [
   ...buriny,
   ...crepKvetOkrasneListom,
   ...crepKvetOkrasneKvetom,
+  ...kaktusy,
   ...trvalky,
   ...letnicky,
   ...dvojrocky,
   ...cibuloviny,
   ...bylinky,
+  ...travyPaprade,
 ];
 
 export default plants;

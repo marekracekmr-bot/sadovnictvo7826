@@ -85,7 +85,7 @@ function GroupOrganizer({ category, goBack }) {
     {
       value: "buriny",
       name: "Buriny",
-      icon: "🌵"
+      icon: "☘️"
     },
     {
       value: "crep_kvet_okrasne_listom",
@@ -96,6 +96,11 @@ function GroupOrganizer({ category, goBack }) {
       value: "crep_kvet_okrasne_kvetom",
       name: "Črepníkové kvety okrasné kvetom",
       icon: "🌸"
+    },
+    {
+      value: "kaktusy",
+      name: "Kaktusy",
+      icon: "🌵"
     },
     {
       value: "trvalky",
@@ -121,6 +126,11 @@ function GroupOrganizer({ category, goBack }) {
       value: "bylinky",
       name: "Bylinky",
       icon: "🍃"
+    },
+    {
+      value: "travy_paprade",
+      name: "Okrasné trávy a paprade",
+      icon: "🌾"
     }
   ];
 

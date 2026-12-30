@@ -69,7 +69,7 @@ function SharedTest({ category, goBack }) {
 
     buriny: {
       name: "Buriny",
-      icon: "🌵"
+      icon: "☘️"
     },
 
     crep_kvet_okrasne_listom: {
@@ -80,6 +80,11 @@ function SharedTest({ category, goBack }) {
     crep_kvet_okrasne_kvetom: {
       name: "Črepníkové kvety okrasné kvetom",
       icon: "🌸"
+    },
+
+    kaktusy: {
+      name: "Kaktusy",
+      icon: "🌵"
     },
 
     trvalky: {
@@ -105,6 +110,11 @@ function SharedTest({ category, goBack }) {
     bylinky: {
       name: "Bylinky",
       icon: "🍃"
+    },
+
+    travy_paprade: {
+      name: "Okrasné trávy a paprade",
+      icon: "🌾"
     }
   };
 

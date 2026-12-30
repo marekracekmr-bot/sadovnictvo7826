@@ -58,7 +58,7 @@ function App() {
     {
       name: "Buriny",
       value: "buriny",
-      icon: "🌵"
+      icon: "☘️"
     },
     {
       name: "Črepníkové kvety okrasné listom",
@@ -69,6 +69,11 @@ function App() {
       name: "Črepníkové kvety okrasné kvetom",
       value: "crep_kvet_okrasne_kvetom",
       icon: "🌸"
+    },
+    {
+      name: "Kaktusy",
+      value: "kaktusy",
+      icon: "🌵"
     },
     {
       name: "Trvalky",
@@ -94,6 +99,11 @@ function App() {
       name: "Bylinky",
       value: "bylinky",
       icon: "🍃"
+    },
+    {
+      name: "Okrasné trávy a paprade",
+      value: "travy_paprade",
+      icon: "🌾"
     }
   ];
 

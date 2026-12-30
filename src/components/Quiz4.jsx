@@ -33,7 +33,12 @@ function Quiz4({ category, testLimit, goBack }) {
     {
       name: "Buriny",
       value: "buriny",
-      icon: "🌾"
+      icon: "☘️"
+    },
+    {
+      name: "Kaktusy",
+      value: "kaktusy",
+      icon: "🌵"
     },
     {
       name: "Trvalky",
@@ -59,6 +64,11 @@ function Quiz4({ category, testLimit, goBack }) {
       name: "Bylinky",
       value: "bylinky",
       icon: "🍃"
+    },
+    {
+      name: "Okrasné trávy a paprade",
+      value: "travy_paprade",
+      icon: "🌾"
     }
   ];
 
