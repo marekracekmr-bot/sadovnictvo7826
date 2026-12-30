@@ -10,6 +10,7 @@ import trvalky from "./plants/trvalky";
 import letnicky from "./plants/letnicky";
 import dvojrocky from "./plants/dvojrocky";
 import cibuloviny from "./plants/cibuloviny";
+import bylinky from "./plants/bylinky";
 
 const plants = [
   ...ihlicnany,
@@ -24,6 +25,7 @@ const plants = [
   ...letnicky,
   ...dvojrocky,
   ...cibuloviny,
+  ...bylinky,
 ];
 
 export default plants;

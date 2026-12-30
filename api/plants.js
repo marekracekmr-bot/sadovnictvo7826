@@ -10,6 +10,7 @@ import trvalky from "../src/data/plants/trvalky.js";
 import letnicky from "../src/data/plants/letnicky.js";
 import dvojrocky from "../src/data/plants/dvojrocky.js";
 import cibuloviny from "../src/data/plants/cibuloviny.js";
+import bylinky from "../src/data/plants/bylinky.js";
 
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -26,7 +27,8 @@ export default function handler(req, res) {
     ...trvalky,
     ...letnicky,
     ...dvojrocky,
-    ...cibuloviny
+    ...cibuloviny,
+    ...bylinky
   ];
 
   res.status(200).json({ plants: allPlants });

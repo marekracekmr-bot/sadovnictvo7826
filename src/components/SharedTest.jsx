@@ -99,6 +99,11 @@ function SharedTest({ category, goBack }) {
     cibuloviny: {
       name: "Cibuľoviny a hľuznaté rastliny",
       icon: "🌷"
+    },
+
+    bylinky: {
+      name: "Bylinky",
+      icon: "🍃"
     }
   };
 

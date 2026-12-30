@@ -115,6 +115,11 @@ function GroupOrganizer({ category, goBack }) {
       value: "cibuloviny",
       name: "Cibuľoviny a hľuznaté rastliny",
       icon: "🌷"
+    },
+    {
+      value: "bylinky",
+      name: "Bylinky",
+      icon: "🍃"
     }
   ];
 

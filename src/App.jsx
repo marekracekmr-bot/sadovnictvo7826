@@ -88,6 +88,11 @@ function App() {
       name: "Cibuľoviny a hľuznaté rastliny",
       value: "cibuloviny",
       icon: "🌷"
+    },
+    {
+      name: "Bylinky",
+      value: "bylinky",
+      icon: "🍃"
     }
   ];
 
