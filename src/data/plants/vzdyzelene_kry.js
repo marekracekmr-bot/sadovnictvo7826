@@ -374,18 +374,6 @@ images: [
 },
 
 {
-  id: "ephedra-gracilis",
-  latin: "Ephedra gracilis",
-  name: "Chvojník štíhly",
-  family: "Chvojníkovité (Ephedraceae)",
-  category: "vzdyzelene_kry",
-  images: [
-    "vzdyzelene_kry/ephedra-gracilis1.jpg",
-    "vzdyzelene_kry/ephedra-gracilis2.jpg",
-  ]
-},
-
-{
   id: "pachysandra-terminalis",
   latin: "Pachysandra terminalis",
   name: "Pachysandra vrcholová",

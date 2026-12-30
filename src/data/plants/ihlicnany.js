@@ -335,6 +335,18 @@ const ihlicnany = [
   ]
 },
 
+{
+  id: "ephedra-gracilis",
+  latin: "Ephedra gracilis",
+  name: "Chvojník štíhly",
+  family: "Chvojníkovité (Ephedraceae)",
+  category: "ihlicnany",
+  battleCategory: "ihlicnany",
+  images: [
+    "vzdyzelene_kry/ephedra-gracilis1.jpg",
+    "vzdyzelene_kry/ephedra-gracilis2.jpg",
+  ]
+}
 
 ];
 
