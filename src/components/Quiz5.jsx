@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import plants from "../data/plants";
+import { isInCategory } from "../data/plantCategories";
 
 function Quiz5({ category, testLimit, goBack }) {
   const categoryPlants = plants.filter(
-    (plant) => plant.category === category
+    (plant) => isInCategory(plant, category)
   );
 
   const selectedLimit = Number(testLimit);

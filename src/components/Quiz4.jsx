@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import plants from "../data/plants";
+import { isInCategory } from "../data/plantCategories";
 
 function Quiz4({ category, testLimit, goBack }) {
 
@@ -67,12 +68,12 @@ function Quiz4({ category, testLimit, goBack }) {
 
   const categoryPlants = plants.filter(
     (plant) =>
-      plant.category === category
+      isInCategory(plant, category)
   );
 
   const otherPlants = plants.filter(
     (plant) =>
-      plant.category !== category &&
+      !isInCategory(plant, category) &&
       categories.some(
         (item) =>
           item.value === plant.category

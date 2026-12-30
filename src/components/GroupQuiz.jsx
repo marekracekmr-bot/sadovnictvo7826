@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
+import { isInCategory } from "../data/plantCategories";
 
 function GroupQuiz({
   room,
@@ -108,7 +109,7 @@ function GroupQuiz({
       const categoryPlants =
         plants.filter(
           (plant) =>
-            plant.category === room.category
+            isInCategory(plant, room.category)
         );
 
       const otherPlants =

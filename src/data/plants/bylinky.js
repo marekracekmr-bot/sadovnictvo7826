@@ -1,6 +1,6 @@
 // Bylinky
 // Fotky patria do priečinka public/plants/bylinky
-// Kým je zoznam prázdny, na stránke sa ukáže, že sa na kategórii ešte pracuje.
+// Rozmarín a levanduľa sú zapísané vo vzdyzelene_kry.js a sem patria cez alsoIn.
 const bylinky = [
 
 ];

@@ -174,6 +174,8 @@ const vzdyzeleneKry = [
   name: "Levanduľa úzkolistá",
   family: "Hluchavkovité (Lamiaceae)",
   category: "vzdyzelene_kry",
+  alsoIn: ["bylinky"],
+  battleCategory: "bylinky",
   images: [
     "vzdyzelene_kry/lavandula-angustifolia.jpg",
     "vzdyzelene_kry/lavandula-angustifolia-list.jpg"
@@ -308,6 +310,8 @@ images: [
   name: "Rozmarín lekársky",
   family: "Hluchavkovité (Lamiaceae)",
   category: "vzdyzelene_kry",
+  alsoIn: ["bylinky"],
+  battleCategory: "bylinky",
   images: [
     "vzdyzelene_kry/rosmarinus-officinalis1.jpg",
     "vzdyzelene_kry/rosmarinus-officinalis2.jpg",

@@ -6,6 +6,7 @@ import Study from "./components/Study";
 import GroupOrganizer from "./components/GroupOrganizer";
 import SharedTest from "./components/SharedTest";
 import plants from "./data/plants";
+import { isInCategory } from "./data/plantCategories";
 
 
 function App() {
@@ -102,7 +103,7 @@ function App() {
 
   function getCategoryPlants() {
     return plants.filter(
-      (plant) => plant.category === category
+      (plant) => isInCategory(plant, category)
     );
   }
 
@@ -172,7 +173,7 @@ function App() {
   if (mode === "quiz4") {
     const numberOfQuestions = allPlants
       ? plants.filter(
-          (plant) => plant.category === category
+          (plant) => isInCategory(plant, category)
         ).length
       : Number(testLimit);
 
@@ -197,7 +198,7 @@ function App() {
   if (mode === "quiz5") {
     const numberOfQuestions = allPlants
       ? plants.filter(
-          (plant) => plant.category === category
+          (plant) => isInCategory(plant, category)
         ).length
       : Number(testLimit);
 
@@ -222,7 +223,7 @@ function App() {
   if (category && mode === "quiz") {
     const numberOfQuestions = allPlants
       ? plants.filter(
-          (plant) => plant.category === category
+          (plant) => isInCategory(plant, category)
         ).length
       : Number(testLimit);
 
@@ -667,8 +668,7 @@ function App() {
               {
                 plants.filter(
                   (plant) =>
-                    plant.category ===
-                    item.value
+                    isInCategory(plant, item.value)
                 ).length
               }{" "}
               rastlín)

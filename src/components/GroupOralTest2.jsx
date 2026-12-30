@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import plants from "../data/plants";
+import { isInAnyCategory } from "../data/plantCategories";
 
 function GroupOralTest2({
   selectedCategories,
@@ -12,7 +13,7 @@ function GroupOralTest2({
   // Rastliny z vybraných kategórií, ktoré majú aspoň jeden obrázok
   const availablePlants = plants.filter(
     (plant) =>
-      selectedCategories.includes(plant.category) &&
+      isInAnyCategory(plant, selectedCategories) &&
       Array.isArray(plant.images) &&
       plant.images.length > 0
   );

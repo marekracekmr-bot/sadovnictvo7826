@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import plants from "../data/plants";
+import { isInCategory } from "../data/plantCategories";
 import Quiz2 from "./Quiz2";
 import Quiz3 from "./Quiz3";
 
@@ -39,7 +40,7 @@ function Quiz({ category, testType, testLimit, goBack }) {
   const [testTime, setTestTime] = useState(0);
 
   const categoryPlants = plants.filter(
-    (plant) => plant.category === category
+    (plant) => isInCategory(plant, category)
   );
 
   const testPlants = categoryPlants.slice(

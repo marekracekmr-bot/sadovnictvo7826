@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import plants from "../data/plants";
+import { isInCategory } from "../data/plantCategories";
 
 function Study({ category, plantId, goBack }) {
   
@@ -10,7 +11,7 @@ function Study({ category, plantId, goBack }) {
   const [photoIndex, setPhotoIndex] = useState(0);
 
   const categoryPlants = plants.filter(
-    (plant) => plant.category === category
+    (plant) => isInCategory(plant, category)
   );
 
   const studyPlants = plantId

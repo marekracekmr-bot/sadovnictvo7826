@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
+import { isInAnyCategory } from "../data/plantCategories";
 import GroupOrganizer from "./GroupOrganizer";
 import { validateCleanText } from "../utils/profanityFilter";
 import {
@@ -178,7 +179,7 @@ function SharedTest({ category, goBack }) {
     // Berieme iba rastliny, ktoré majú aspoň jeden obrázok
     let categoryPlants = plants.filter(
       (plant) =>
-        roomCategoryKeys.includes(plant.category) &&
+        isInAnyCategory(plant, roomCategoryKeys) &&
         Array.isArray(plant.images) &&
         plant.images.length > 0
     );

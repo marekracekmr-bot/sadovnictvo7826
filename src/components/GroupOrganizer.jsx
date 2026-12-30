@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase/supabaseClient";
 import plants from "../data/plants";
+import { isInAnyCategory, isInCategory } from "../data/plantCategories";
 import { parseCategories } from "../utils/plantMatching";
 import GroupOralTest2 from "./GroupOralTest2";
 
@@ -140,7 +141,7 @@ function GroupOrganizer({ category, goBack }) {
 
   const categoryPlants = plants.filter(
     (plant) =>
-      activeCategoryKeys.includes(plant.category) &&
+      isInAnyCategory(plant, activeCategoryKeys) &&
       Array.isArray(plant.images) &&
       plant.images.length > 0
   );
@@ -165,7 +166,7 @@ function GroupOrganizer({ category, goBack }) {
 
     const nextCount = plants.filter(
       (plant) =>
-        nextSelected.includes(plant.category) &&
+        isInAnyCategory(plant, nextSelected) &&
         Array.isArray(plant.images) &&
         plant.images.length > 0
     ).length;
@@ -1365,7 +1366,7 @@ function GroupOrganizer({ category, goBack }) {
         >
           {categoryList.map((item) => {
             const count = plants.filter(
-              (plant) => plant.category === item.value
+              (plant) => isInCategory(plant, item.value)
             ).length;
             const checked = selectedCategories.includes(item.value);
 
