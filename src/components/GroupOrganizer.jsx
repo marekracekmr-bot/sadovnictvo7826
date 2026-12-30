@@ -4,6 +4,7 @@ import plants from "../data/plants";
 import { isInAnyCategory, isInCategory } from "../data/plantCategories";
 import { parseCategories } from "../utils/plantMatching";
 import GroupOralTest2 from "./GroupOralTest2";
+import { useBackButton } from "../useBackButton";
 
 function GroupOrganizer({ category, goBack }) {
 
@@ -885,6 +886,9 @@ function GroupOrganizer({ category, goBack }) {
     sortedPlayers.length > 0 ? sortedPlayers[0] : null;
   const topPlayerScore =
     topPlayer ? getPlayerScoreText(topPlayer) : null;
+
+  // Systémové tlačidlo späť na mobile
+  useBackButton(oralTest2Active, () => setOralTest2Active(false));
 
   // =========================================
   // AKTÍVNY ÚSTNY TEST 2 NA NOTEBOOKU

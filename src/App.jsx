@@ -7,6 +7,7 @@ import GroupOrganizer from "./components/GroupOrganizer";
 import SharedTest from "./components/SharedTest";
 import plants from "./data/plants";
 import { isInCategory } from "./data/plantCategories";
+import { useBackButton } from "./useBackButton";
 
 
 function App() {
@@ -122,6 +123,36 @@ function App() {
       (item) => item.value === category
     );
   }
+
+  // =========================================
+  // SYSTÉMOVÉ TLAČIDLO SPÄŤ
+  // =========================================
+
+  function closeCategory() {
+    setCategory(null);
+    setSelectedPlant(null);
+    setGroupMenu(false);
+    setTestMenu(false);
+    setMode(null);
+    setSelectedTest(null);
+    setTestLimit("");
+    setAllPlants(false);
+  }
+
+  // Zavrie obrazovku v kategórii rovnako ako jej tlačidlo ⬅ Späť
+  function closeScreen() {
+    if (testMenu || ["game-menu", "quiz4", "quiz5"].includes(mode)) {
+      setTestLimit("");
+      setAllPlants(false);
+    }
+    setMode(null);
+    setTestMenu(false);
+    setSelectedPlant(null);
+    setSelectedTest(null);
+  }
+
+  useBackButton(Boolean(category), closeCategory);
+  useBackButton(Boolean(mode) || testMenu, closeScreen);
 
   // =========================================
   // KATEGÓRIA BEZ RASTLÍN
@@ -617,16 +648,7 @@ function App() {
               ===================================== */}
 
           <button
-            onClick={() => {
-              setCategory(null);
-              setSelectedPlant(null);
-              setGroupMenu(false);
-              setTestMenu(false);
-              setMode(null);
-              setSelectedTest(null);
-              setTestLimit("");
-              setAllPlants(false);
-            }}
+            onClick={closeCategory}
           >
             ⬅ Späť
           </button>

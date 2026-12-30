@@ -4,6 +4,7 @@ import plants from "../data/plants";
 import { isInAnyCategory } from "../data/plantCategories";
 import GroupOrganizer from "./GroupOrganizer";
 import { validateCleanText } from "../utils/profanityFilter";
+import { useBackButton } from "../useBackButton";
 import {
   parseCategories,
   pickSmartOptions
@@ -671,6 +672,12 @@ function SharedTest({ category, goBack }) {
     setLocalQuestion(1);
     setLocalFinished(false);
   }
+
+  // Systémové tlačidlo späť na mobile
+  useBackButton(
+    Boolean(mode),
+    mode === "player" ? leaveRoom : () => setMode(null)
+  );
 
   // =========================================
   // ÚVOD
