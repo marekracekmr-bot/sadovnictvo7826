@@ -60,6 +60,35 @@ const trvalky = [
     ],
   },
 
+    {
+    id: "hosta-sieboldiana",
+    name: "Funkia Sieboldova",
+    latin: "Hosta sieboldiana",
+    family: "Asparágovité (Asparagaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/hosta-sieboldiana1.jpg",
+      "trvalky/hosta-sieboldiana2.jpg",
+      "trvalky/hosta-sieboldiana3.jpg",
+      "trvalky/hosta-sieboldiana4.jpg",
+    ],
+  },
+
+
+    {
+    id: "paeonia-lactiflora",
+    name: "Pivonka čínska",
+    latin: "Paeonia lactiflora",
+    family: "Pivonkovité (Paeoniaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/paeonia-lactiflora1.jpg",
+      "trvalky/paeonia-lactiflora2.jpg",
+      "trvalky/paeonia-lactiflora3.jpg",
+    ],
+  },
+
+
 
   {
     id: "phlox-paniculata",
