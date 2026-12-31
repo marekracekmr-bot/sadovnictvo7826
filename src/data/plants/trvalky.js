@@ -3,6 +3,33 @@
 // Kým je zoznam prázdny, na stránke sa ukáže, že sa na kategórii ešte pracuje.
 const trvalky = [
 
+    {
+    id: "bergenia-cordifolia",
+    name: "Bergénia srdcovitá",
+    latin: "Bergenia cordifolia",
+    family: "Lomikameňovité (Saxifragaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/bergenia-cordifolia1.jpg",
+      "trvalky/bergenia-cordifolia2.jpg",
+      "trvalky/bergenia-cordifolia3.jpg",
+    ],
+  },
+
+
+    {
+    id: "brunnera-macrophylla",
+    name: "Brunera veľkolistá",
+    latin: "Brunnera macrophylla",
+    family: "Borákovité (Boraginaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/brunnera-macrophylla1.jpg",
+      "trvalky/brunnera-macrophylla2.jpg",
+      "trvalky/brunnera-macrophylla3.jpg",
+    ],
+  },
+
 
   {
     id: "coreopsis-grandiflora",
