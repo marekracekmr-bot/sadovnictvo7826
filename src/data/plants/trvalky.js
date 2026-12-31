@@ -29,6 +29,19 @@ const trvalky = [
     ],
   },
 
+    {
+    id: "salvia-nemorosa",
+    name: "Šalvia hájna",
+    latin: "Salvia nemorosa",
+    family: "Hluchavkovité (Lamiaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/salvia-nemorosa1.jpg",
+      "trvalky/salvia-nemorosa2.jpg",
+      "trvalky/salvia-nemorosa3.jpg",
+    ],
+  },
+
 
 ];
 
