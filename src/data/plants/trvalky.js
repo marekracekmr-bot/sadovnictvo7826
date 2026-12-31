@@ -16,6 +16,21 @@ const trvalky = [
     ],
   },
 
+    {
+    id: "hemerocallis",
+    name: "Ľaliovka",
+    latin: "Hemerocallis",
+    family: "Asfodelovité (Asphodelaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/hemerocallis1.jpg",
+      "trvalky/hemerocallis2.jpg",
+      "trvalky/hemerocallis3.jpg",
+      "trvalky/hemerocallis4.jpg",
+    ],
+  },
+
+
   {
     id: "phlox-paniculata",
     name: "Flox metlinatý",
