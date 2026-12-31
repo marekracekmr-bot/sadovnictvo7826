@@ -3,6 +3,22 @@
 // Kým je zoznam prázdny, na stránke sa ukáže, že sa na kategórii ešte pracuje.
 const trvalky = [
 
+
+  {
+    id: "coreopsis-grandiflora",
+    name: "Krásnoočko veľkokveté",
+    latin: "Coreopsis grandiflora",
+    family: "Astrovité (Asteraceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/coreopsis-grandiflora1.jpg",
+      "trvalky/coreopsis-grandiflora2.jpg",
+      "trvalky/coreopsis-grandiflora3.jpg",
+      "trvalky/coreopsis-grandiflora4.jpg",
+    ],
+  },
+
+
   {
     id: "echinacea-purpurea",
     name: "Echinacea purpurová",
@@ -15,6 +31,20 @@ const trvalky = [
       "trvalky/echinacea-purpurea3.jpg",
     ],
   },
+
+    {
+    id: "gaillardia-grandiflora",
+    name: "Kokarda veľkokvetá",
+    latin: "Gaillardia × grandiflora",
+    family: "Astrovité (Asteraceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/gaillardia-grandiflora1.jpg",
+      "trvalky/gaillardia-grandiflora2.jpg",
+      "trvalky/gaillardia-grandiflora3.jpg",
+    ],
+  },
+
 
     {
     id: "hemerocallis",
