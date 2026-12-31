@@ -16,6 +16,20 @@ const trvalky = [
     ],
   },
 
+  {
+    id: "phlox-paniculata",
+    name: "Flox metlinatý",
+    latin: "Phlox paniculata",
+    family: "Vojnovkovité (Polemoniaceae)",
+    category: "trvalky",
+    images: [
+      "trvalky/phlox-paniculata1.jpg",
+      "trvalky/phlox-paniculata2.jpg",
+      "trvalky/phlox-paniculata3.jpg",
+    ],
+  },
+
+
 ];
 
 export default trvalky;
